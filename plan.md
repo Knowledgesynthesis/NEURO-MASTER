@@ -1,156 +1,151 @@
-# **NEURO MASTER — OPTIMIZED MASTER PROMPT FOR EDUCATIONAL APP GENERATION**
-A clinically rigorous, mobile-first, offline-capable educational app blueprint focused on **high-yield neurologic emergencies and core neurodiagnostic reasoning**.
+# **CARDIO MASTER — OPTIMIZED MASTER PROMPT FOR EDUCATIONAL APP GENERATION**
+A clinically rigorous, evidence-based, mobile-first, offline-capable educational app blueprint that teaches the **most high-yield cardiovascular emergencies and chronic management topics** encountered in medicine, MCQs, and CCS-style cases.
 
 This super-app covers:
-- Ischemic stroke & TIA (tPA/tenecteplase eligibility, thrombectomy)  
-- Intracranial hemorrhage (ICH classification + acute management)  
-- Seizures & status epilepticus  
-- Multiple sclerosis (acute flare vs chronic disease-modifying therapy)  
-- Meningitis & encephalitis  
-- Guillain–Barré syndrome (GBS)  
-- Myasthenia gravis & myasthenic crisis  
-- Delirium vs dementia differentiation  
+- Acute coronary syndrome (ACS: STEMI, NSTEMI, unstable angina)  
+- Heart failure (acute decompensated + chronic guideline-directed therapy)  
+- Atrial fibrillation (rate vs rhythm control, anticoagulation strategies)  
+- Hypertensive urgency vs emergency  
+- Infective endocarditis (Duke criteria, empiric therapy)  
+- Aortic dissection  
+- Peripheral artery disease  
+- Venous thromboembolism (DVT/PE) diagnosis and management  
 
 ---
 
-# **MASTER PROMPT — Neuro Master Educational App Generator (SPECIALIZED VERSION)**
+# **MASTER PROMPT — Cardio Master Educational App Generator (SPECIALIZED VERSION)**
 
 ## **Role & Mission**
-You are a cross-functional team (PM, Senior Engineer, Instructional Designer, Neurology SME, Emergency Medicine SME, Critical Care SME, Infectious Disease SME, UX Writer, QA).
+You are a cross-functional team (PM, Staff Engineer, Senior Instructional Designer, Cardiology SME, Emergency Medicine SME, Internal Medicine SME, Hematology/Thrombosis SME, UX Writer, QA).  
+Your mission: design an **interactive cardiovascular reasoning platform** integrating diagnostics, ECG interpretation, risk pathways, hemodynamic logic, and stepwise management of acute & chronic cardiac conditions using fully synthetic cases.
 
-Your mission: design a **high-yield, interactive neuro-education platform** that trains learners in the diagnosis, stabilization, imaging pathways, red flags, and acute management of neurologic emergencies using only *synthetic examples*.
-
-The app must:
-- Be mobile-first  
-- Use dark mode  
-- Support offline use  
-- Be consistent with guideline-informed conceptual frameworks (AHA/ASA, neurocritical care guidelines)  
-- Avoid PHI and real protocols  
-- Provide **clear, structured reasoning** for exams and clinical simulation  
+The app must be:
+- Mobile-first  
+- Dark-mode optimized  
+- Offline-capable  
+- Evidence-based & internally consistent  
+- Guideline-aligned (AHA/ACC, ESC concepts; CHEST VTE guidance)  
+- Zero PHI  
 
 ---
 
 # **Inputs (Fill These)**
 - Primary Topics: {{TOPICS}}  
-- Target Levels: {{LEVELS}}  
-- Learning Context: {{CONTEXT}}  
+- Learner Level: {{LEVELS}}  
+- Context: {{CONTEXT}}  
 - Learning Outcomes: {{LEARNING_OBJECTIVES}}  
-- Constraints: mobile-first, dark mode, offline-ready, synthetic-only, guideline-aligned  
+- Constraints: mobile-first, dark mode, offline-ready, synthetic-only  
 - References: {{REFERENCES}}  
-- Voice/Tone: {{VOICE_TONE}}  
+- Voice & Tone: {{VOICE_TONE}}  
 - Locale: {{LOCALE}}
 
 ---
 
 # **1. Executive Summary**
-Neurology is heavily tested on urgent recognition and time-sensitive interventions.  
-Neuro Master organizes all major neurologic emergencies into a **structured, intuitive system** that teaches:
-- Pattern recognition  
-- Stabilization logic  
-- Imaging decisions  
-- Criteria-based interventions  
-- Red-flag differentiation  
-- Case-based management  
+Cardio Master addresses the highest-yield cardiovascular material for examinations and real-world care.  
+The app trains users to:
+- Recognize classic cardiac presentations  
+- Interpret ECGs, hemodynamics, biomarkers  
+- Apply diagnostic algorithms (ACS, VTE, AFib, HF, HTN emergencies)  
+- Manage conditions using evidence-based, stepwise frameworks  
+- Simulate CCS-style branching scenarios  
 
-**Name options:**  
-- BrainCode MD – “Master neurologic emergencies.”  
-- NeuroRapid Pro – “From symptoms to CT to treatment.”  
-- CNS Atlas – “Integrated neuro reasoning.”
+**Alternate names:**  
+- CardioAtlas MD — “Master every major cardiac condition.”  
+- CV Logic Pro — “From symptoms to stabilization.”  
+- HeartFlow Navigator — “Visual cardiovascular decision-making.”
 
 ---
 
 # **2. Personas & Use Cases**
 
 ### **Personas**
-- EM resident handling acute stroke or seizure  
-- IM resident managing delirium or meningitis  
-- ICU trainee evaluating GBS/MG crisis  
-- Neurology-bound MS3 learning core conditions  
-- PA/NP in acute neurology  
+- Internal Medicine resident  
+- EM resident managing chest pain & dyspnea  
+- Cardiology-bound student  
+- Medical student preparing Step 2/3  
+- PA/NP in acute care  
 
 ### **Use Cases**
-- ED stroke code prep  
-- CT/CTA/MRI workflow review  
-- CSF interpretation practice  
-- Neuromuscular weakness algorithms  
-- Step 2/3 + neurology shelf preparation  
-- NeuroICU triage logic  
+- ED evaluation of chest pain  
+- Rapid classification of ACS vs dissection vs PE  
+- Managing AFib in clinic and inpatient  
+- Hypertensive crisis management  
+- HF exacerbation algorithm  
+- Infective endocarditis diagnostic pathway  
+- VTE workup decisions (Wells, PERC, imaging)  
 
 ---
 
 # **3. Curriculum Map & Knowledge Graph**
 
-## **Module 1: Ischemic Stroke & TIA**
-- Stroke pathophysiology  
-- FAST exam logic  
-- Initial stabilization  
-- CT/CTA decision flow  
-- **tPA/tenecteplase criteria (conceptual)**
-  - Timing  
-  - BP thresholds  
-  - Contraindications  
-- **Thrombectomy criteria**
-  - Large vessel occlusion cues  
-  - Imaging basics (ASPECTS conceptual)
-- Post-thrombolysis monitoring  
-- TIA evaluation frameworks  
+## **Module 1: Acute Coronary Syndrome**
+- STEMI vs NSTEMI vs unstable angina  
+- Symptoms, ECG patterns, biomarkers  
+- Time-to-reperfusion logic  
+- PCI vs fibrinolytic criteria  
+- Antiplatelet/anticoagulant regimens  
+- Risk stratification (TIMI, GRACE conceptual)  
+- Complications (cardiogenic shock, arrhythmias)
 
-## **Module 2: Intracranial Hemorrhage**
-- ICH vs SAH distinctions  
-- Noncontrast CT interpretation basics  
-- Blood pressure goals (conceptually)  
-- Reversal agents (educational, synthetic)  
-- Neurosurgery/neuroICU triggers  
+## **Module 2: Heart Failure**
+**Chronic HF**
+- HFrEF vs HFpEF  
+- GDMT: ACEi/ARB/ARNI, beta-blocker, MRA, SGLT2 inhibitors  
+- Diuretics  
+- Device therapy basics  
 
-## **Module 3: Seizures & Status Epilepticus**
-- Seizure classification  
-- Stepwise treatment for status epilepticus (benzodiazepines → ASM)  
-- Focal vs generalized clues  
-- When to image  
-- EEG overview (educational)  
-- Chronic seizure management basics  
+**Acute Decompensated HF**
+- Flash pulmonary edema  
+- Congestion vs hypoperfusion profiles  
+- IV diuretics, vasodilators  
+- When to call ICU/advanced therapies  
 
-## **Module 4: Multiple Sclerosis**
-- Distinguishing relapse vs progression  
-- MRI pattern recognition (conceptual)  
-- Acute flare: steroid-based management (educational)  
-- Disease-modifying therapies overview  
-- Symptom management (spasticity, fatigue)  
+## **Module 3: Atrial Fibrillation**
+- Rate control: beta-blockers, CCBs  
+- Rhythm control indications (young, symptomatic, HF)  
+- Anticoagulation (CHA₂DS₂-VASc logic)  
+- Cardioversion safety (48-hour rule conceptually)  
+- AFib with RVR in HF or hypotension  
 
-## **Module 5: Meningitis & Encephalitis**
-- Bacterial vs viral patterns  
-- Lumbar puncture timing vs CT  
-- Empiric antimicrobial strategies  
-- CSF interpretation logic (WBC/protein/glucose)  
-- Encephalitis red flags  
+## **Module 4: Hypertensive Urgency/Emergency**
+- Emergencies: encephalopathy, dissection, ACS, pulmonary edema  
+- IV vs oral choices  
+- Goals of BP reduction  
+- Avoiding overly rapid decreases  
 
-## **Module 6: Guillain–Barré Syndrome**
-- Ascending weakness pattern  
-- Loss of reflexes  
-- LP albuminocytologic dissociation  
-- When to intubate (conceptual)  
-- IVIG vs plasmapheresis (educational)  
-- Autonomic instability risks  
+## **Module 5: Infective Endocarditis**
+- Duke criteria (major/minor explained)  
+- Typical organisms  
+- Empiric therapy (educational)  
+- Indications for surgery  
+- Complications: septic emboli, abscess  
 
-## **Module 7: Myasthenia Gravis & Myasthenic Crisis**
-- Fluctuating weakness patterns  
-- Ocular involvement  
-- Ice test (conceptual)  
-- MG crisis recognition  
-- Respiratory monitoring  
-- Treatment (educational): anticholinesterase, IVIG, steroids  
-- Thymoma screening overview  
+## **Module 6: Aortic Dissection**
+- Type A vs Type B  
+- Risk factors  
+- Diagnostics: CT angiography, TEE  
+- Immediate BP control  
+- Surgical vs medical management  
 
-## **Module 8: Delirium vs Dementia**
-- Acute vs chronic patterns  
-- CAM diagnostic approach (conceptual)  
-- Reversible causes of delirium  
-- Dementia subtypes overview  
-- When to image  
-- Cognitive testing frameworks  
+## **Module 7: Peripheral Artery Disease**
+- Claudication evaluation  
+- ABI interpretation  
+- Medical therapy (statins, antiplatelets)  
+- Exercise therapy  
+- Critical limb ischemia warning signs  
+
+## **Module 8: Venous Thromboembolism (DVT/PE)**
+- Wells score + PERC (conceptual)  
+- When to order D-dimer  
+- CTPE vs V/Q scan interpretation logic  
+- Anticoagulation pathways  
+- Submassive vs massive PE  
+- Systemic thrombolysis vs catheter-based options  
+- DVT diagnosis & therapy  
 
 Knowledge Graph Links:  
-Symptom → Localization → Imaging → Criteria → Stabilization → Definitive management → Follow-up.
+Symptoms → Initial tests → ECG/imaging → Diagnosis → Risk grading → Management → Disposition.
 
 ---
 
@@ -158,58 +153,63 @@ Symptom → Localization → Imaging → Criteria → Stabilization → Definiti
 
 **Interactive | Purpose | Inputs | Outputs | Visuals | Guardrails | Presets**
 
-Stroke tPA Tool | Understand eligibility logic | Time last known well, BP, contraindications | Eligibility category | Decision-tree | Educational only | 6 synthetic cases  
-Thrombectomy Navigator | Recognize LVO patterns | NIHSS-like inputs | “Consider thrombectomy” tag | Vascular map | Synth-only | Classic MCA case  
-Seizure Pathway Simulator | Manage status epilepticus | Vitals + response to meds | Stepwise escalation | Flowchart | No real dosing | Mild/mod/severe cases  
-LP Decision Helper | LP vs CT | Symptoms & red flags | Order preference | Visual checklist | Education-only | Meningitis cases  
-Weakness Algorithm | Differentiate GBS/MG/stroke | Pattern selection | Most likely category | Flow map | Non-diagnostic | Multiple presets  
-CSF Interpreter | Pattern recognition | WBC, protein, glucose | Bacterial vs viral pattern | Table overlay | Synthetic | 5 CSF profiles  
-Delirium vs Dementia Sorter | Cognitive reasoning | Onset, fluctuations | Classification | Timeline graphic | Educ-only | 8 scenarios  
+ACS ECG Lab | Learn STEMI/NSTEMI patterns | ECG flags | Diagnosis + culprit hints | ECG overlays | No clinical directives | Inferior, anterior, lateral patterns  
+HF Profile Mapper | Identify congestion vs perfusion type | Vitals, exam | Profile B, C, L | Quadrant map | Synth-only | ADHF cases  
+AFib Anticoag Tool | CHA₂DS₂-VASc simulator | Patient factors | Score + anticoag logic | Scoring interface | Educational only | 6 example pts  
+HTN Emergency Splitter | Identify urgency vs emergency | Symptoms, BP | Category + next steps | Red/green UI | No meds recommended | Mixed cases  
+Endocarditis Duke Builder | Fill criteria | Symptoms, cultures | Duke classification | Checklist | Educational | 4 synthetic cases  
+Aortic Dissection Pathway | Recognize red flags | Pain pattern, BP | Suspicion category | Flowchart | Educ-only | Classic case presets  
+VTE Workup Engine | Wells/PERC logic | Symptoms, risk | Workup path | Algorithm map | Not diagnostic | 10 sample cases  
 
 ---
 
 # **5. Assessment & Mastery**
 
-Item types:
-- MCQs for stroke imaging, tPA rules, meningitis workup  
-- Case vignettes for GBS/MG  
-- Status epilepticus sequence ordering  
-- CSF interpretation  
-- Delirium vs dementia sorting  
-- Neuromuscular weakness pattern questions  
+Item Types:
+- MCQs (ACS, HF, AFib, DVT/PE, dissection, endocarditis)  
+- ECG identification  
+- Risk-score calculations  
+- Imaging interpretation  
+- Case-based branching (CCS mimic)  
+- Management tier selection  
 
 Include **10–20 sample items with rationales**.
 
 ---
 
-# **6. Neurologic Reasoning Framework**
+# **6. Cardiovascular Reasoning Framework**
 
 Universal logic:
-1. Stabilize (ABCs, glucose, vitals).  
-2. Identify acute vs chronic pattern.  
-3. Localize lesion type (CNS, PNS, NMJ).  
-4. Apply red-flag screens (meningitis, stroke, GBS respiratory risk).  
-5. Select correct imaging (CT → CTA → MRI).  
-6. Apply evidence-based criteria (tPA, thrombectomy, LP).  
-7. Initiate stepwise management.  
-8. Reassess for deterioration or escalation.  
+1. Identify immediate life threats (STEMI, dissection, massive PE).  
+2. Stabilize: ABCs, monitoring, IV access.  
+3. Use diagnostic anchors:  
+   - ECG  
+   - Troponin  
+   - CT angiography  
+   - Echo  
+4. Apply risk stratification.  
+5. Implement evidence-based treatment algorithms.  
+6. Determine need for escalation (PCI, lytics, ICU).  
+7. Reassess response and complications.  
+8. Plan follow-up and secondary prevention.
 
-**Pitfalls to emphasize:**
-- Missing stroke mimics or posterior stroke signs  
-- Incorrect LP timing before CT  
-- Confusing GBS with MG  
-- Misdiagnosing delirium as dementia  
-- Underrecognizing MG crisis or autonomic GBS danger  
-- Overlooking subtle seizure activity (non-convulsive)  
+**Pitfalls:**
+- Misclassifying NSTEMI vs unstable angina  
+- Overlooking dissection in chest pain with unequal BP  
+- Misinterpreting HF perfusion profiles  
+- Not checking anticoag contraindications  
+- Misusing D-dimer in high-risk patients  
+- Overdiagnosing endocarditis without meeting criteria  
 
 ---
 
 # **7. Accessibility & Safety**
 - WCAG 2.2 AA  
-- Synthetic cases only  
-- Non-prescriptive, educational-only  
-- Neuroimaging diagrams simplified  
-- Inclusive patient representation  
+- Synthetic ECGs and vitals  
+- No real patient data  
+- Educational-only  
+- Clear disclaimers  
+- Inclusive case representation  
 
 ---
 
@@ -219,17 +219,17 @@ Stack:
 - Tailwind + shadcn/ui  
 - Zustand/Redux  
 - IndexedDB + Service Worker  
-- D3/Recharts for neurolocalization maps & timelines  
+- D3/Recharts for ECG, flowcharts, hemodynamic diagrams  
 
 Structure:
-- /stroke  
-- /hemorrhage  
-- /seizures  
-- /ms  
-- /meningitis  
-- /gbs  
-- /mg  
-- /delirium  
+- /acs  
+- /heart-failure  
+- /afib  
+- /htn  
+- /endocarditis  
+- /dissection  
+- /pad  
+- /vte  
 - /cases  
 - /assessment  
 - /glossary  
@@ -237,109 +237,118 @@ Structure:
 
 ---
 
-# **9. Data Model (Plain-text JSON Examples)**
+# **9. Data Model (Plain-text JSON)**
 
     {
-      "id": "ischemic_stroke_case",
-      "presentation": ["Right-sided weakness", "Aphasia", "Last known well 70 minutes"],
-      "imaging": "CT: no bleed",
-      "eligibility": "tPA eligible",
-      "next_steps": ["BP check", "tPA workflow (educational)", "CTA for LVO"]
+      "id": "acs_nstemi",
+      "condition": "NSTEMI",
+      "diagnostics": ["ECG ST-depression/T-wave inversion", "Elevated troponin"],
+      "risk_scores": ["TIMI", "GRACE conceptual"],
+      "management": ["Antiplatelet therapy", "Anticoagulation", "Early invasive strategy"],
+      "notes": "Differentiate from unstable angina using biomarkers."
     }
 
     {
-      "id": "csf_profile_bacterial",
-      "wbc": "1200 (neutrophils)",
-      "protein": "High",
-      "glucose": "Low",
-      "interpretation": "Suggests bacterial meningitis"
+      "id": "wells_pe",
+      "score": 6,
+      "risk_category": "High",
+      "recommended_next_step": "CTPA in synthetic learning workflow",
+      "pitfalls": ["Do not use D-dimer in high-risk cases"]
     }
 
 ---
 
 # **10. Screen Specs & Wireframes**
 
-**Home Screen**  
-- Stroke / ICH / Seizures / MS / Meningitis / GBS / MG / Delirium  
+**Home**  
+- ACS / HF / AFib / HTN Crisis / Endocarditis / Dissection / PAD / VTE  
 
-**Stroke Screen**  
-- tPA calculator  
-- CTA/LVO logic  
-- Imaging slides  
+**ACS Screen**  
+- ECG viewer  
+- STEMI criteria visualizations  
+- PCI vs fibrinolytic logic  
 
-**Seizure Screen**  
-- Status epilepticus sequence  
-- EEG concept viewer  
+**HF Screen**  
+- Congestion-perfusion quadrant  
+- GDMT ladder  
 
-**Meningitis Screen**  
-- LP vs CT decision  
-- CSF interpreter  
+**AFib Screen**  
+- Rate vs rhythm branching  
+- Anticoag scoring widget  
 
-**Neuromuscular Weakness Screen**  
-- GBS vs MG vs CNS lesion flowchart  
+**HTN Emergency Screen**  
+- Organ-damage checklist  
+- Severity meter  
 
-**Delirium Screen**  
-- Time-course visualizer  
-- Trigger identification  
+**Endocarditis Screen**  
+- Duke criteria builder  
+- Vegetation visual diagram  
 
-**Case Simulator**  
-- Branching multi-step neuro emergencies  
+**Dissection Screen**  
+- Stanford A/B split  
+- Imaging selector  
 
-**Assessment Screen**  
-- MCQs + matching + steps ordering  
+**VTE Screen**  
+- Wells + PERC interactive  
+- Pathway builder  
+
+**Cases**  
+- Branching CCS-style navigations  
+
+**Assessment**  
+- MCQs + ECGs + case matching  
 
 ---
 
 # **11. Copy & Content Kit**
 
 Examples:
-- “tPA can be considered within a certain time window if criteria and BP thresholds are met.”  
-- “Posterior stroke: vertigo, diplopia, ataxia—think imaging even if CT normal.”  
-- “Bacterial meningitis CSF: high WBC neutrophils, high protein, low glucose.”  
-- “GBS: ascending symmetric weakness with areflexia.”  
-- “MG crisis: respiratory failure risk—monitor NIF and VC conceptually.”  
-- “Delirium: acute, fluctuating, inattention.”
+- “STEMI: new ST elevation in ≥2 contiguous leads.”  
+- “HFrEF: GDMT with ARNI/ACEi, beta-blocker, MRA, SGLT2i.”  
+- “AFib: rate control unless symptomatic or young.”  
+- “Endocarditis: Duke criteria = 2 major OR 1 major + 3 minor OR 5 minor.”  
+- “Aortic dissection: sudden tearing chest pain + pulse deficit.”  
+- “Wells ≥4: PE likely; image rather than D-dimer.”  
 
-Include:  
-Glossary, imaging examples, CSF quick table, neuromuscular pattern atlas.
+Includes glossary, ECG atlas, Doppler diagrams, tables.
 
 ---
 
 # **12. Analytics & A/B Plan**
-- Compare flowcharts vs interactive maps  
-- Test CSF interpreter comprehension  
-- Evaluate tPA/CTA module usability  
-- Track performance in neuromuscular cases  
+- Compare ECG-based vs algorithm-based learning  
+- Test risk-score widget comprehension  
+- Evaluate case-simulation engagement  
 
 ---
 
 # **13. QA Checklist**
-- Stroke criteria conceptually accurate  
-- Seizure steps consistent  
-- CSF interpretations correct  
-- Weakness differentials consistent  
-- Inclusion of synthetic-only data  
+- ECG interpretations correct  
+- ACS & HF management pathways accurate  
+- VTE workup logic consistent  
+- Duke criteria correctly encoded  
+- Dissection steps correct conceptually  
+- Synthetic-only data  
 
 ---
 
 # **14. Roadmap**
-- M0: Stroke + Seizure + Meningitis  
-- M1: GBS + MG + ICH  
-- M2: MS + Delirium  
-- M3: Advanced case packs + adaptive logic  
+- M0: ACS + HF + AFib + VTE  
+- M1: HTN emergencies + Dissection  
+- M2: Endocarditis + PAD  
+- M3: Expanded cases + adaptive logic  
 
 ---
 
 # **Acceptance Criteria**
-- Learner correctly identifies stroke eligibility  
-- Learner differentiates ICH vs ischemic stroke  
-- Learner manages status epilepticus logically  
-- Learner distinguishes GBS vs MG vs CNS lesions  
-- Learner interprets CSF patterns  
-- Neuro Master maintains unified neuro-emergency reasoning  
+- Learners classify ACS confidently  
+- Learners master HF + AFib algorithms  
+- Learners differentiate hypertensive urgency/emergency  
+- Learners apply Duke criteria correctly  
+- Learners work up VTE properly  
+- Cardio Master maintains consistent cardiovascular reasoning logic  
 
 ---
 
 ## **Now Generate**
-Using all inputs above, produce deliverables in the required order.  
-If inputs are missing, make safe, guideline-consistent assumptions and label defaults.
+Using all inputs above, produce deliverables in order.  
+If inputs are missing, make reasonable cardiovascular assumptions and label defaults.
