@@ -2,10 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/brain-icon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Master neurologic emergencies - Interactive educational platform for medical professionals" />
-    <title>Neuro Master - Educational Platform</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Interactive neurology: lesion localization, spinal cord and cranial nerve simulators, NIHSS, ASPECTS and thrombolysis tools, ICH and SAH scores, a status epilepticus clock and generated EEGs, McDonald criteria, nerve conduction and repetitive stimulation traces, CSF interpreter, dementia and Parkinson tools, ICP and brain death, and child neurology, checked against current AHA/ASA, AAN, ILAE and AAP guidance." />
+    <meta name="theme-color" content="#6d28d9" />
+    <title>Neuro Master · Localization, stroke, seizures, MS, neuromuscular, CNS infection, dementia, neurocritical care and child neurology</title>
+    <script>
+      try { var s = JSON.parse(localStorage.getItem('neuro-master-v2') || '{}'); var d = s.state && s.state.dark; if (d === undefined) d = matchMedia('(prefers-color-scheme: dark)').matches; if (d) document.documentElement.classList.add('dark'); } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
