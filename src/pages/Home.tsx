@@ -10,16 +10,15 @@ import { Ring } from '@/components/ui/Ring';
 import { TopicIcon } from '@/components/ui/TopicIcon';
 
 const CHANGED: string[] = [
-  '2025 ACC/AHA ACS guideline: time runs from first medical contact to device, ticagrelor alone after 1 month of DAPT is an option, and GRACE and very-high-risk features set invasive timing.',
-  'Fifth Universal Definition of MI (August 2026): primary, secondary and procedure-related MI replace types 1 to 5; both systems are taught here.',
-  '2026 ACC/AHA dyslipidemia guideline: PREVENT 10-year risk bands and numeric LDL-C goals of <100, <70 and <55 mg/dL.',
-  'ESC 2026 heart failure guideline drops HFmrEF (HFrEF is LVEF <50%); finerenone gained an FDA heart failure label for LVEF 40% or more in July 2025.',
-  '2025 AHA/ACC blood pressure guideline: PREVENT risk decides drug start in stage 1, two drugs in one pill for stage 2, and severe hypertension without organ damage replaces "urgency".',
-  '2026 AHA/ACC acute PE guideline: clinical categories A to E replace massive and submassive; HI-PEITHO (NEJM 2026) tested catheter-directed lysis.',
-  'AF: 2023 ACC/AHA/ACCP/HRS stages and ESC 2024 CHA2DS2-VA without the sex point; ablation can come first in selected patients.',
-  'Endocarditis: 2023 Duke-ISCVID criteria replace modified Duke; clindamycin is no longer used for dental prophylaxis.',
-  'ESC/EACTS 2025 valve guideline sets TAVI at age 70 or more; the 2026 AHA/ACC HCM guideline appeared in December 2026, and aficamten joined mavacamten.',
-  'Children: AHA 2024 Kawasaki update, AHA 2025 PALS doses, and AAP 2017 blood pressure tables built into the calculator.',
+  '2026 AHA/ASA acute ischemic stroke guideline (January 2026): tenecteplase 0.25 mg/kg equals alteplase, imaging-selected lysis reaches 9 h, thrombectomy covers large cores (ASPECTS 3-5), and SBP below 140 after thrombectomy is now harmful.',
+  '2026 AHA/ASA intracerebral hemorrhage guideline (December 2026): SBP 130-140 mmHg within 30-60 min; andexanet left the US market in December 2025, so 4-factor PCC reverses factor Xa inhibitors.',
+  '2025 ILAE seizure classification: focal seizures are described by preserved or impaired consciousness; AES 2016 timing and ESETT doses drive the status epilepticus clock.',
+  '2024 McDonald criteria (Lancet Neurology 2025): the optic nerve is a fifth region, dissemination in time is no longer required, and the central vein sign, rim lesions and kappa free light chains can support the diagnosis.',
+  'Myasthenia gravis: FcRn blockers (efgartigimod, rozanolixizumab, nipocalimab) and complement inhibitors join the ladder; the 2023 EAN/PNS guideline sets GBS treatment.',
+  'Meningitis and encephalitis: NICE NG240 (2024) on imaging before LP and antibiotic durations; 2024 Canadian consensus on autoimmune encephalitis treatment.',
+  "Alzheimer's Association 2024 criteria define Alzheimer disease by biomarkers; lecanemab and donanemab come with eligibility rules and MRI monitoring for ARIA.",
+  'Headache and neurocritical care: AHS 2025 emergency migraine guideline, CGRP therapies first-line (AHS 2024), the 2023 AAN/AAP/CNS/SCCM brain death guideline, and ERC-ESICM 2025 post-arrest prognostication.',
+  'Children: high-dose nusinersen (2026), intrathecal onasemnogene (2025), narrowed Elevidys use, and the PECARN head and cervical spine rules built into the tools.',
 ];
 
 export default function Home() {
@@ -35,8 +34,8 @@ export default function Home() {
         <div className="absolute -right-12 -top-12 h-52 w-52 rounded-full bg-primary/10" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-bold tracking-tight">Cardio Master</h1>
-            <p className="mt-2 max-w-xl text-muted-foreground">The heart from the cardiac cycle to the bedside: drive the Wiggers diagram and pressure-volume loops, generate and read ECGs and rhythm strips, time murmurs, and work through chest pain, ACS, heart failure, atrial fibrillation, hypertension, aortic and venous disease, valves and the pediatric heart. Every number links to its source.</p>
+            <h1 className="text-3xl font-bold tracking-tight">Neuro Master</h1>
+            <p className="mt-2 max-w-xl text-muted-foreground">Neurology from localization to the bedside: localize lesions on the neuraxis, cord and visual pathway, score NIHSS and ASPECTS, run the status epilepticus clock, generate EEGs and nerve conduction traces, read CSF, drive the Monro-Kellie curve and the levodopa window, and work through stroke, bleeds, seizures, MS, neuromuscular disease, infection, dementia, headache, coma and child neurology. Every number links to its source.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to={`/learn/${next.id}`} className="inline-flex items-center gap-1 rounded-xl bg-primary px-4 py-2 font-medium text-primary-foreground">{overall > 0 ? 'Continue' : 'Start'}: {next.name} <ArrowRight className="h-4 w-4" /></Link>
               <Link to="/practice" className="inline-flex items-center gap-1 rounded-xl border px-4 py-2 font-medium">Quiz me</Link>

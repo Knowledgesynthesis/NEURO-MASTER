@@ -1,7 +1,7 @@
 {
-  "name": "uroflow-master",
+  "name": "neuro-master",
   "version": "1.0.0",
-  "description": "Uroflowmetry, urodynamics, incontinence, LUTS, BPH, prolapse, neurogenic and pediatric bladder: interactive and checked against primary sources.",
+  "description": "Localization, stroke, seizures, MS, neuromuscular disease, CNS infection, dementia, headache, neurocritical care and child neurology: interactive and checked against primary sources.",
   "type": "module",
   "scripts": {
     "dev": "vite",

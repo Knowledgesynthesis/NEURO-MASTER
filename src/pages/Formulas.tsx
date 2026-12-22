@@ -5,41 +5,40 @@ import { useProgress } from '@/store/progress';
 
 interface F { name: string; formula: string; example: string; note?: string }
 const GROUPS: { title: string; src: string[]; items: F[] }[] = [
-  { title: 'Hemodynamics', src: ['ph-klabunde', 'ph-fowler', 'hf-fincke2004', 'hf-korabathina2012'], items: [
-    { name: 'Mean arterial pressure', formula: 'MAP ≈ DBP + (SBP - DBP) / 3', example: '120/80 mmHg: 93 mmHg', note: 'The one-third rule fails at fast heart rates, when systole fills more of the cycle.' },
-    { name: 'Cardiac output', formula: 'CO (L/min) = HR x SV; CI = CO / BSA', example: '70 /min x 70 mL: 4.9 L/min' },
-    { name: 'Systemic vascular resistance', formula: 'SVR (Wood units) = (MAP - RAP) / CO; x 80 for dyn·s·cm-5', example: 'MAP 93, RAP 5, CO 5: 17.6 WU = 1408 dyn·s·cm-5' },
-    { name: 'Pulmonary vascular resistance', formula: 'PVR (Wood units) = (mean PAP - PCWP) / CO', example: 'mPAP 25, PCWP 10, CO 5: 3 WU' },
-    { name: 'Fick cardiac output', formula: 'CO = VO2 / [(CaO2 - CvO2) x 10]; CaO2 = 1.34 x Hb x SaO2 + 0.003 x PaO2', example: 'VO2 250 mL/min, CaO2 19, CvO2 14 mL/dL: 5.0 L/min', note: 'An assumed VO2 (125 mL/min/m2) adds error of 10% or more.' },
-    { name: 'Cardiac power output', formula: 'CPO (W) = MAP x CO / 451', example: 'MAP 70, CO 4: 0.62 W' },
-    { name: 'Pulmonary artery pulsatility index', formula: 'PAPi = (PA systolic - PA diastolic) / RAP', example: '40/20 mmHg, RAP 10: 2.0' },
+  { title: 'Acute ischemic stroke', src: ['sk-tpa-label', 'sk-tnk-label', 'sk-aha2026', 'sk-barber2000', 'sk-defuse3', 'sk-nascet1991'], items: [
+    { name: 'Alteplase', formula: '0.9 mg/kg (max 90 mg): 10% IV bolus over 1 min, the rest over 60 min', example: '70 kg: 63 mg total, 6.3 mg bolus, 56.7 mg infusion', note: 'Weight at or above 100 kg gets the 90 mg cap.' },
+    { name: 'Tenecteplase', formula: '0.25 mg/kg single IV bolus (max 25 mg)', example: '80 kg: 20 mg', note: 'The US label doses by weight bands that approximate 0.25 mg/kg.' },
+    { name: 'ASPECTS', formula: '10 - 1 for each of 10 MCA regions with early ischemic change (C, L, IC, I, M1-M6)', example: 'Insula and M2 hypodense: 8' },
+    { name: 'CT perfusion mismatch', formula: 'ratio = Tmax > 6 s volume / core (rCBF < 30%) volume; mismatch = difference', example: 'Core 20 mL, Tmax 90 mL: ratio 4.5, mismatch 70 mL', note: 'DEFUSE 3 target: core < 70 mL, ratio ≥ 1.8, mismatch ≥ 15 mL.' },
+    { name: 'NASCET stenosis', formula: '% = (1 - narrowest lumen / normal distal ICA) x 100', example: '1.5 mm residual, 6 mm distal ICA: 75%' },
   ] },
-  { title: 'ECG', src: ['eg-vandenberk', 'eg-sagie', 'eg-molloy', 'eg-cornell-thr'], items: [
-    { name: 'QTc, Bazett', formula: 'QTc = QT / √RR (RR in seconds)', example: 'QT 400 ms at 75 /min (RR 0.8 s): 447 ms', note: 'Over-corrects at fast rates and under-corrects at slow ones.' },
-    { name: 'QTc, Fridericia', formula: 'QTc = QT / RR^(1/3)', example: 'Same beat: 431 ms' },
-    { name: 'QTc, Framingham', formula: 'QTc = QT + 154 x (1 - RR)', example: 'Same beat: 431 ms' },
-    { name: 'QTc, Hodges', formula: 'QTc = QT + 1.75 x (HR - 60)', example: 'Same beat: 426 ms' },
-    { name: 'Sokolow-Lyon', formula: 'S in V1 + R in V5 or V6 ≥ 35 mm', example: 'S V1 14 + R V5 24 mm: 38 mm, LVH' },
-    { name: 'Cornell voltage', formula: 'R in aVL + S in V3 > 28 mm (men), > 20 mm (women)', example: 'Woman, R aVL 9 + S V3 13 mm: 22 mm, LVH' },
+  { title: 'Hemorrhage', src: ['bl-kothari', 'bl-kcentra', 'bl-ncs2016', 'bl-tcd-table'], items: [
+    { name: 'Hematoma volume (ABC/2)', formula: 'V (mL) = A x B x C / 2; C = slices with blood x slice thickness (cm)', example: 'A 4, B 3, C 2 cm: 12 mL', note: 'Count a slice as half when its bleed area is 25-75% of the largest slice.' },
+    { name: '4-factor PCC for warfarin', formula: 'INR 2 to <4: 25 units/kg (max 2500); 4-6: 35 units/kg (max 3500); >6: 50 units/kg (max 5000)', example: 'INR 3, 80 kg: 2000 units, with vitamin K 10 mg IV' },
+    { name: 'Protamine for heparin', formula: '1 mg per 100 units of UFH given in the previous 2-3 h; max single dose 50 mg', example: '1000 units/h infusion: 2500 units in 2.5 h, 25 mg' },
+    { name: 'Lindegaard ratio', formula: 'mean MCA velocity / mean extracranial ICA velocity', example: '180 / 45 cm/s: 4.0 (vasospasm; > 6 severe)' },
   ] },
-  { title: 'Valves (echo Doppler)', src: ['vl-ase-as2017', 'vl-ase-reg2017'], items: [
-    { name: 'Simplified Bernoulli', formula: 'peak gradient (mmHg) = 4 x v2 (v in m/s)', example: 'Vmax 4 m/s: 64 mmHg' },
-    { name: 'Continuity equation', formula: 'AVA (cm2) = π x (LVOT d / 2)2 x VTI LVOT / VTI AV', example: 'd 2.0 cm, VTI 20 and 80 cm: 0.79 cm2' },
-    { name: 'Dimensionless index', formula: 'DVI = VTI LVOT / VTI AV', example: '20 / 80: 0.25' },
-    { name: 'PISA', formula: 'EROA (cm2) = 2π x r2 x aliasing velocity / peak MR velocity; RVol = EROA x VTI MR', example: 'r 1.0 cm, 40 and 500 cm/s, VTI 150 cm: EROA 0.50 cm2, RVol 75 mL' },
+  { title: 'Seizures', src: ['sz-aes2016', 'sz-esett2019'], items: [
+    { name: 'Lorazepam IV', formula: '0.1 mg/kg, max 4 mg per dose; may repeat once', example: '70 kg: 4 mg' },
+    { name: 'Levetiracetam IV load', formula: '60 mg/kg, max 4500 mg', example: '50 kg: 3000 mg' },
+    { name: 'Fosphenytoin IV load', formula: '20 mg PE/kg, max 1500 mg PE; rate up to 150 mg PE/min', example: '60 kg: 1200 mg PE over at least 8 min' },
+    { name: 'Valproate IV load', formula: '40 mg/kg, max 3000 mg', example: '60 kg: 2400 mg' },
   ] },
-  { title: 'Children', src: ['pd-flamm1969', 'pd-mosteller1987', 'pd-haycock1978'], items: [
-    { name: 'Shunt ratio', formula: 'Qp:Qs = (SaO2 - SvO2) / (SpvO2 - SpaO2)', example: 'Ao 97, mixed venous 70, PV 98, PA 85%: 2.1' },
-    { name: 'Mixed venous saturation (Flamm)', formula: 'SvO2 = (3 x SVC + IVC) / 4', example: 'SVC 70, IVC 76%: 71.5%' },
-    { name: 'Body surface area (Mosteller)', formula: 'BSA (m2) = √(height cm x weight kg / 3600)', example: '140 cm, 35 kg: 1.17 m2' },
+  { title: 'Intracranial pressure', src: ['cc-btf2016', 'cc-sibicc2019', 'cc-ncs-edema2020'], items: [
+    { name: 'Cerebral perfusion pressure', formula: 'CPP = MAP - ICP', example: 'MAP 80, ICP 25 mmHg: 55 mmHg (below the 60-70 target)', note: 'Severe TBI in adults: treat ICP above 22 mmHg.' },
+    { name: 'Mannitol', formula: '0.25-1 g/kg IV bolus', example: '70 kg at 1 g/kg: 70 g (350 mL of 20%)' },
+    { name: 'Osmolar gap', formula: 'measured osmolality - (2 x Na + glucose/18 + BUN/2.8)', example: 'Measured 320; Na 145, glucose 90, BUN 14: 320 - 300 = 20 mOsm/kg', note: 'A gap of 20 is a common stop point for mannitol, not an evidence-based one.' },
   ] },
-  { title: 'Drugs and vessels', src: ['rh-apixaban-label', 'vs-pad2024'], items: [
-    { name: 'Creatinine clearance (Cockcroft-Gault)', formula: 'CrCl (mL/min) = (140 - age) x weight (kg) / (72 x creatinine mg/dL); x 0.85 in women', example: 'Man, 80 y, 60 kg, Cr 1.2: 42 mL/min', note: 'DOAC labels use actual body weight.' },
-    { name: 'Ankle-brachial index', formula: 'ABI = higher ankle pressure (DP or PT) in that leg / higher brachial pressure', example: 'Ankle 100, arm 140 mmHg: 0.71' },
+  { title: 'Nerve, muscle and CSF', src: ['nm-mallik2005', 'nm-cidp2021', 'nm-statpearls-mg', 'in-spanos1989', 'in-nigrovic2007'], items: [
+    { name: 'Motor conduction velocity', formula: 'CV (m/s) = distance (mm) / (proximal latency - distal latency) (ms)', example: '250 mm, 8.0 and 3.5 ms: 55.6 m/s' },
+    { name: 'Conduction block', formula: 'drop = (1 - proximal CMAP / distal CMAP) x 100', example: '6 mV distal, 3.6 mV proximal: 40% (≥ 30% counts in CIDP criteria)' },
+    { name: 'Repetitive stimulation decrement', formula: '% = (1st - 4th or 5th CMAP) / 1st x 100 at 2-3 Hz', example: '8.0 to 6.4 mV: 20% (≥ 10% abnormal)' },
+    { name: 'CSF:serum glucose ratio', formula: 'CSF glucose / serum glucose', example: '30 / 100 mg/dL: 0.30 (≤ 0.4 suggests bacterial meningitis)' },
+    { name: 'Traumatic tap correction', formula: 'corrected WBC = CSF WBC - CSF RBC / 500', example: '40 WBC, 10,000 RBC/mm3: 20 WBC/mm3' },
   ] },
 ];
 
-const CALCS: string[] = ['qtc-calc', 'axis-wheel', 'shock-profiles', 'cpo-papi', 'doppler-as', 'mitral-pisa', 'doac-dose', 'abi-calc', 'shunt-calc', 'coronary-z'];
+const CALCS: string[] = ['nihss', 'abc2', 'reversal', 'benzo-dose', 'osmo-dose', 'csf-interpreter', 'acyclovir-dose', 'ncs-trace'];
 
 export default function Formulas() {
   const visit = useProgress((s) => s.visit);

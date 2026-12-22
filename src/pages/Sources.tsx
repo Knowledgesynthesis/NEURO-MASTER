@@ -16,7 +16,7 @@ export default function Sources() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Sources and how they were checked</h1>
-        <p className="mt-1 text-muted-foreground">Criteria, thresholds, doses and formulas were checked in December 2026 against the guideline, consensus statement, trial or FDA label they come from (ACC/AHA, ESC, HRS, AAP, CHEST, NICE, the Universal Definition of MI, Duke-ISCVID, Cochrane and FDA labels). Every fact links to its source. An asterisk marks one of the {partial} sources read only as an abstract, summary or secondary quote.</p>
+        <p className="mt-1 text-muted-foreground">Criteria, thresholds, doses and formulas were checked in December 2026 against the guideline, consensus statement, trial or FDA label they come from (AHA/ASA, AAN, ESO, ILAE, AES, EAN/PNS, IDSA, NICE, ICHD-3, MDS, the Alzheimer's Association, Brain Trauma Foundation, AAP, the McDonald, IPND and MOGAD criteria, and FDA labels). Every fact links to its source. An asterisk marks one of the {partial} sources read only as an abstract, summary or secondary quote.</p>
       </div>
       <section className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4">
         <h2 className="font-semibold">Not confirmed in full text</h2>

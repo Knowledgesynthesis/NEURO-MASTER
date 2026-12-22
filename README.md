@@ -1,13 +1,13 @@
-# Cardio Master
+# Neuro Master
 
-Interactive cardiology for students, residents and clinicians, checked against primary sources in December 2026.
+Interactive neurology for students, residents and clinicians, checked against primary sources in December 2026.
 
-**Live:** https://cardio-master.vercel.app
+**Live:** https://neuro-master.vercel.app
 
 ## What is inside
-- 25 topics in 8 pillars: foundations (cardiac cycle, hemodynamics, heart sounds), ECG, rhythm (tachycardias, bradycardias and blocks, atrial fibrillation), coronary (chest pain and troponin, ACS, risk and lipids), heart failure and shock, vascular (hypertension, aorta, PAD, DVT, PE), valves and pericardium (valve disease, endocarditis, pericardial disease) and children (congenital heart disease, Kawasaki disease and MIS-C, the pediatric heart).
-- 104 interactive tools: a Wiggers diagram and pressure-volume loops from one elastance model, a pulmonary artery catheter float, Frank-Starling and Guyton curves, a phonocardiogram with murmur maneuvers, a generated 12-lead ECG and rhythm strips with ladder diagrams, STEMI territory maps, the ESC 0/1 h troponin algorithm, PREVENT risk, a GDMT builder, SCAI shock staging, BP and emergency trajectories, ADD-RS, ABI, Wells, PERC, YEARS, PESI and the 2026 PE categories, continuity-equation and PISA Doppler, Duke-ISCVID, pulsus paradoxus, fetal circulation, CCHD screening, Kawasaki z-scores and AAP 2017 pediatric BP tables.
-- 250 board-style questions, 50 branching cases, 361 flashcards and a formulas page.
+- 30 topics in 9 pillars: localization (lesion localization, spinal cord and roots, cranial nerves, eyes and pupils), stroke and bleeds (acute ischemic stroke, stroke syndromes, TIA and secondary prevention, intracerebral hemorrhage, subarachnoid hemorrhage, cerebral venous thrombosis), seizures (classification and EEG, status epilepticus, epilepsy treatment), neuroimmunology (multiple sclerosis, NMOSD and MOGAD), neuromuscular (Guillain-Barre syndrome, myasthenia gravis, nerve, muscle and motor neuron disease), CNS infection (meningitis, encephalitis), cognition and movement (delirium, dementia, Parkinson disease and tremor), headache and neurocritical care (headache, intracranial pressure, coma and brain death, head injury) and child neurology (febrile seizures, epilepsy syndromes, the floppy infant, pediatric head injury).
+- 123 interactive tools: a neuraxis lesion localizer, spinal cord cross-section syndromes, dermatome map and ISNCSCI grader, eye-movement and visual-field simulators, NIHSS, thrombolysis and thrombectomy selectors, ASPECTS and CT perfusion mismatch, vascular territory and brainstem syndrome maps, ABC/2 and anticoagulant reversal, SAH grades and the vasospasm course, a running status epilepticus clock, a generated EEG with 10 patterns, the 2024 McDonald and IPND/MOGAD engines, nerve conduction and repetitive stimulation traces, EGRIS and mEGOS, a CSF interpreter and empiric antibiotic builder, CAM and 4AT, biomarker staging and anti-amyloid eligibility, the levodopa therapeutic window, ICHD-3 classifier, the Monro-Kellie curve and ICP waveform, GCS/FOUR, a brain death checklist and apnea test, CT head rules, PECARN and pediatric head circumference.
+- 300 board-style questions, 60 branching cases, 433 flashcards and a formulas page.
 - Every fact links to its source; the Sources page lists what was read only as an abstract or summary.
 
 ## Develop

@@ -11,10 +11,10 @@ export default defineConfig({
       injectRegister: null, // registered in UpdateBanner via useRegisterSW
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Cardio Master',
-        short_name: 'Cardio',
-        description: 'Cardiac cycle, ECG, arrhythmias, ACS, heart failure, vascular disease, valves and pediatric cardiology: interactive and checked against primary sources.',
-        theme_color: '#be123c',
+        name: 'Neuro Master',
+        short_name: 'Neuro',
+        description: 'Localization, stroke, seizures, MS, neuromuscular disease, CNS infection, dementia, headache, neurocritical care and child neurology: interactive and checked against primary sources.',
+        theme_color: '#6d28d9',
         background_color: '#0b1220',
         display: 'standalone',
         start_url: '/',
