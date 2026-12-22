@@ -1261,7 +1261,7 @@ function ReturnToPlayTool() {
           : <Verdict tone="info" title="Rules in play">Steps 1-3: more than mild worsening means stop and retry the same step next day. Steps 4-6: any symptoms send the athlete back to step 3. Full return to learn comes before unrestricted return to sport.</Verdict>}
         {log.length > 0 && (
           <ol className="mt-2 max-h-40 space-y-0.5 overflow-y-auto text-xs">
-            {log.map((l) => <li key={l.day} className="rounded bg-muted/50 px-2 py-0.5">Day {l.day}: step {l.at}, {l.resp} → step {l.to}</li>)}
+            {log.map((l, i) => <li key={`${i}-${l.day}`} className="rounded bg-muted/50 px-2 py-0.5">Day {l.day}: step {l.at}, {l.resp} → step {l.to}</li>)}
           </ol>
         )}
       </div>
