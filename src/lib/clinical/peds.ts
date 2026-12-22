@@ -346,6 +346,114 @@ export function pedTrace(p: PedPattern, pair: PedPair, fs = 128, o: PedOpts = {}
   return out;
 }
 
+/* ───────────── IESS: ACTH by body surface area (Acthar label) */
+/** Mosteller BSA (m²) from weight (kg) and length (cm). */
+export const bsaMosteller = (wKg: number, lenCm: number) => Math.sqrt((clamp(wKg, 1, 30) * clamp(lenCm, 40, 120)) / 3600);
+/** Acthar Gel IS: 75 U/m² IM twice daily (150 U/m²/day) for 2 weeks. */
+export const acthDose = (wKg: number, lenCm: number) => { const bsa = bsaMosteller(wKg, lenCm); return { bsa, perDoseU: Math.round(75 * bsa), dailyU: Math.round(150 * bsa) }; };
+
+/* ───────────── Syndrome finder (ILAE 2022 features) */
+export type OnsetBand = 'neonate' | 'infant' | 'child' | 'teen';
+export type SzType = 'neoFocal' | 'spasms' | 'febProlonged' | 'absence' | 'myoclonic' | 'myoAtonic' | 'tonicSleep' | 'facialSleep' | 'gtc';
+export type EegPat = 'normal' | 'hyps' | 'cts' | 'gsw3' | 'sssw' | 'psw';
+export type Dev = 'normal' | 'impaired';
+export interface Syndrome {
+  id: string; name: string; onset: string; bands: OnsetBand[]; types: SzType[]; eeg: EegPat[]; dev: Dev | 'either';
+  key: string; first: string; avoid: string; src: string[];
+}
+export const SYNDROMES: Syndrome[] = [
+  { id: 'selfne', name: 'Self-limited (familial) neonatal epilepsy', onset: 'Days 2-7 (from 40 wk PMA)', bands: ['neonate'], types: ['neoFocal'], eeg: ['normal'], dev: 'normal', key: 'Focal motor seizures in a well neonate, often a family history; remits by 6 months (most by 6 weeks).', first: 'Treat neonatal seizures (ILAE 2023: phenytoin or carbamazepine when a channelopathy is likely).', avoid: 'Prolonged ASM courses beyond remission.', src: ['pd-ed-selfne', 'pd-ilae-neo2023'] },
+  { id: 'iess', name: 'Infantile epileptic spasms syndrome', onset: '1-24 months (peak 3-12)', bands: ['infant'], types: ['spasms'], eeg: ['hyps'], dev: 'impaired', key: 'Clusters of flexor/extensor spasms, often on waking; hypsarrhythmia; plateau or regression (West triad).', first: 'Prednisolone or ACTH; vigabatrin first in tuberous sclerosis; urgent.', avoid: 'Delay: lag to treatment worsens development.', src: ['pd-ed-iess', 'pd-rch-is', 'pd-iciss2017'] },
+  { id: 'dravet', name: 'Dravet syndrome', onset: '3-9 months (median 6)', bands: ['infant'], types: ['febProlonged', 'myoclonic', 'gtc'], eeg: ['normal', 'psw'], dev: 'either', key: 'Prolonged febrile and afebrile hemiclonic or generalized seizures in a previously normal infant; later plateau; SCN1A >80%.', first: 'Stiripentol + clobazam, fenfluramine, cannabidiol; rescue plan.', avoid: 'Sodium-channel blockers (carbamazepine, lamotrigine, phenytoin).', src: ['pd-ed-dravet', 'pd-stp-label', 'pd-ffa-label', 'pd-cbd-label'] },
+  { id: 'emats', name: 'Epilepsy with myoclonic-atonic seizures', onset: '2-6 y (range 6 months-8 y)', bands: ['infant', 'child'], types: ['myoAtonic', 'myoclonic', 'absence', 'gtc'], eeg: ['psw', 'gsw3'], dev: 'either', key: 'Abrupt onset of multiple generalized seizure types with myoclonic-atonic drops; boys more often; about 5% GLUT1 deficiency.', first: 'Ketogenic diet is particularly useful; test for GLUT1 deficiency.', avoid: 'Missing GLUT1 deficiency.', src: ['pd-ed-emats', 'pd-kd2018'] },
+  { id: 'lgs', name: 'Lennox-Gastaut syndrome', onset: '18 months-8 y (peak 3-5)', bands: ['child', 'infant'], types: ['tonicSleep', 'myoAtonic', 'absence', 'gtc'], eeg: ['sssw'], dev: 'impaired', key: 'Multiple drug-resistant seizure types with tonic seizures in sleep; diffuse slow spike-wave and paroxysmal fast activity; >90% moderate-severe ID.', first: 'Labeled: cannabidiol (≥1 y), fenfluramine (≥2 y); ketogenic diet; rescue plan.', avoid: 'Expecting seizure freedom; review drop-seizure injury risk.', src: ['pd-ed-lgs', 'pd-cbd-label', 'pd-ffa-label'] },
+  { id: 'selects', name: 'Self-limited epilepsy with centrotemporal spikes', onset: '4-10 y (range 3-14)', bands: ['child'], types: ['facialSleep', 'gtc'], eeg: ['cts'], dev: 'normal', key: 'Brief hemifacial and oropharyngeal seizures with speech arrest and drooling, mostly in sleep; spikes activated by sleep.', first: 'Treatment not necessarily required; remits by puberty.', avoid: 'Over-investigation and lifelong-epilepsy counseling.', src: ['pd-ed-selects', 'pd-schn-selects'] },
+  { id: 'cae', name: 'Childhood absence epilepsy', onset: '2-13 y (usually 4-10)', bands: ['child'], types: ['absence'], eeg: ['gsw3'], dev: 'normal', key: 'Many absences a day provoked by hyperventilation; 2.5-4 Hz generalized spike-wave.', first: 'Ethosuximide (Glauser 2010); valproate as effective with more attention effects.', avoid: 'Lamotrigine first: 29% vs 53% free of treatment failure at 16 weeks.', src: ['pd-ed-cae', 'pd-glauser2010'] },
+  { id: 'jae', name: 'Juvenile absence epilepsy', onset: '8-20 y (peak 9-13)', bands: ['child', 'teen'], types: ['absence', 'gtc'], eeg: ['gsw3', 'psw'], dev: 'normal', key: 'Fewer absences than CAE; generalized tonic-clonic seizures common and may come first.', first: 'Valproate is first line for generalized epilepsy (SANAD II), not for those who can become pregnant.', avoid: 'Valproate in girls who may become pregnant without a plan.', src: ['pd-ed-jae', 'pd-sanad2'] },
+  { id: 'jme', name: 'Juvenile myoclonic epilepsy', onset: '8-40 y (typically 10-24)', bands: ['teen', 'child'], types: ['myoclonic', 'gtc'], eeg: ['psw'], dev: 'normal', key: 'Morning myoclonic jerks, often with generalized tonic-clonic seizures; generalized (poly)spike-wave; photosensitivity common.', first: 'Valproate most effective (SANAD II); levetiracetam is the usual alternative where valproate is avoided.', avoid: 'Valproate in those who can become pregnant; sleep deprivation.', src: ['pd-ed-jme', 'pd-sanad2'] },
+];
+export interface FinderInput { band: OnsetBand; types: SzType[]; eeg: EegPat | 'unknown'; dev: Dev }
+export function syndromeScores(i: FinderInput) {
+  return SYNDROMES.map((s) => {
+    let score = 0;
+    const why: string[] = [];
+    if (s.bands[0] === i.band) { score += 3; why.push('typical onset age'); } else if (s.bands.includes(i.band)) { score += 1; why.push('possible onset age'); } else score -= 3;
+    const hit = i.types.filter((t) => s.types.includes(t));
+    score += 2 * hit.length;
+    if (hit.length) why.push(`${hit.length} matching seizure type${hit.length > 1 ? 's' : ''}`);
+    if (i.eeg !== 'unknown') { if (s.eeg[0] === i.eeg) { score += 3; why.push('signature EEG'); } else if (s.eeg.includes(i.eeg)) score += 1; else score -= 1; }
+    if (s.dev !== 'either') { if (s.dev === i.dev) score += 1; else score -= 2; }
+    return { s, score, why };
+  }).sort((a, b) => b.score - a.score);
+}
+
+/* ───────────── Floppy infant localizer */
+export interface FloppyInput {
+  antigravity: boolean; // moves limbs against gravity (strength preserved)
+  reflexes: 'brisk' | 'normal' | 'reduced';
+  alert: boolean; dysmorphic: boolean; seizures: boolean;
+  tongueFasc: boolean; ptosis: boolean; constipationBulbar: boolean;
+  facialWeak: boolean; maternalMg: boolean; poorSuckNeonate: boolean;
+}
+export type Level = 'central' | 'anterior horn' | 'neuromuscular junction' | 'muscle' | 'peripheral (level unclear)';
+export function floppy(i: FloppyInput) {
+  let c = 0, p = 0;
+  const why: string[] = [];
+  if (i.antigravity) { c += 2; why.push('Strength preserved despite hypotonia: central.'); } else { p += 2; why.push('Weak against gravity: peripheral.'); }
+  if (i.reflexes === 'brisk') { c += 2; why.push('Brisk reflexes: central.'); }
+  if (i.reflexes === 'reduced') { p += 2; why.push('Reduced or absent reflexes: peripheral.'); }
+  if (!i.alert) { c += 2; why.push('Depressed alertness: central.'); }
+  if (i.dysmorphic) { c += 2; why.push('Dysmorphic features: central (chromosomal or syndromic).'); }
+  if (i.seizures) { c += 2; why.push('Seizures: central.'); }
+  if (i.tongueFasc) { p += 3; why.push('Tongue fasciculations: anterior horn cell (SMA).'); }
+  if (i.ptosis) { p += 2; why.push('Ptosis or ophthalmoplegia: neuromuscular junction.'); }
+  if (i.constipationBulbar) { p += 3; why.push('Constipation then bulbar weakness and descending paralysis: infant botulism.'); }
+  if (i.facialWeak) { p += 1; why.push('Facial weakness: muscle or junction (SMA usually spares the face).'); }
+  if (i.maternalMg) { p += 2; why.push('Mother has myasthenia gravis: transient neonatal MG.'); }
+  const kind: 'central' | 'peripheral' | 'mixed' = c >= 3 && p >= 3 ? 'mixed' : c >= p ? 'central' : 'peripheral';
+  let level: Level = 'central';
+  if (kind !== 'central') {
+    if (i.tongueFasc && !i.facialWeak && !i.ptosis) level = 'anterior horn';
+    else if (i.ptosis || i.constipationBulbar || i.maternalMg) level = 'neuromuscular junction';
+    else if (i.facialWeak) level = 'muscle';
+    else level = 'peripheral (level unclear)';
+  }
+  const tests: string[] = [];
+  if (kind !== 'peripheral') {
+    tests.push('Brain MRI');
+    tests.push(i.dysmorphic ? 'Chromosomal microarray (karyotype if a trisomy is suspected)' : 'Chromosomal microarray');
+    if (i.poorSuckNeonate) tests.push('Methylation analysis for Prader-Willi syndrome');
+  }
+  if (kind !== 'central') {
+    if (level === 'anterior horn' || level === 'peripheral (level unclear)') tests.push('SMN1 deletion testing with SMN2 copy number');
+    if (level === 'neuromuscular junction' && i.constipationBulbar) tests.push('Stool for botulinum toxin; give BabyBIG without waiting');
+    if (level === 'neuromuscular junction' && !i.constipationBulbar) tests.push(i.maternalMg ? 'Observe ≥3 days; acetylcholinesterase inhibitor if weak' : 'Repetitive nerve stimulation; congenital myasthenic syndrome gene panel');
+    tests.push('Creatine kinase');
+    if (level === 'muscle') tests.push('Neuromuscular gene panel; acid alpha-glucosidase (Pompe)');
+  }
+  return { c, p, kind, level, why, tests };
+}
+
+/* ───────────── DMD timeline (natural history and Care Considerations 2018) */
+/** Mean age at loss of ambulation by steroid exposure (Care Considerations part 1). */
+export const DMD_LOA = { none: 10.0, prednisone: 11.2, deflazacort: 13.9 } as const;
+export type DmdSteroid = keyof typeof DMD_LOA;
+export interface DmdDue { from: number; to: number; text: string; src: string }
+export const DMD_DUE: DmdDue[] = [
+  { from: 0, to: 30, text: 'Cardiac assessment at diagnosis and at least yearly', src: 'pd-dmd-cc2' },
+  { from: 5, to: 30, text: 'Spirometry (FVC) from age 5-6 y', src: 'pd-dmd-cc2' },
+  { from: 10, to: 30, text: 'ACE inhibitor or ARB by age 10 y', src: 'pd-dmd-cc2' },
+  { from: 0, to: 30, text: 'Glucocorticoids before significant decline, continued after loss of ambulation; stress-dose hydrocortisone when ill', src: 'pd-dmd-cc1' },
+];
+/** Care items due at a given age (years); ambulatory status depends on steroid regimen. */
+export function dmdDue(age: number, steroid: DmdSteroid) {
+  const a = clamp(age, 0, 30);
+  const ambulant = a < DMD_LOA[steroid];
+  const items = DMD_DUE.filter((d) => a >= d.from && a <= d.to).map((d) => d.text);
+  if (a >= 5) items.push(ambulant ? 'FVC at least yearly while ambulatory' : 'FVC every 6 months once non-ambulatory');
+  return { ambulant, items };
+}
+
 /* ───────────── Self-tests: hand-worked values */
 const fsBase: FsInput = { ageMonths: 18, tempC: 39.2, durationMin: 3, focal: false, recur24h: false, cnsSigns: false, priorAfebrile: false, metabolic: false, meningealSigns: false, immunIncomplete: false, onAntibiotics: false };
 const pecNone: PecarnInput = { band: 'under2', gcs14OrAms: false, skullFx: false, loc: false, severeMech: false, hematomaNonFrontal: false, notActingNormal: false, vomiting: false, severeHeadache: false };
@@ -370,4 +478,9 @@ export const TESTS: SelfTest[] = [
   ['normCdf(1.96) = 0.975', normCdf(1.96), 0.975, 0.001],
   ['Pediatric GCS 4+4+5 = 13', gcsTotal(4, 4, 5), 13, 0],
   ['SMA: 4 SMN2 copies -> type III', smaTypeByCopies(4), 3, 0],
+  ['ACTH: 8 kg, 70 cm (BSA 0.394 m²) = 30 U per dose', acthDose(8, 70).perDoseU, 30, 0],
+  ['Floppy: tongue fasciculations, areflexia, weak, alert = anterior horn', floppy({ antigravity: false, reflexes: 'reduced', alert: true, dysmorphic: false, seizures: false, tongueFasc: true, ptosis: false, constipationBulbar: false, facialWeak: false, maternalMg: false, poorSuckNeonate: false }).level === 'anterior horn' ? 1 : 0, 1, 0],
+  ['Syndrome: infant spasms + hypsarrhythmia ranks IESS first', syndromeScores({ band: 'infant', types: ['spasms'], eeg: 'hyps', dev: 'impaired' })[0].s.id === 'iess' ? 1 : 0, 1, 0],
+  ['Syndrome: child absences + 3 Hz GSW ranks CAE first', syndromeScores({ band: 'child', types: ['absence'], eeg: 'gsw3', dev: 'normal' })[0].s.id === 'cae' ? 1 : 0, 1, 0],
+  ['DMD: no steroids, non-ambulatory at 11 y', dmdDue(11, 'none').ambulant ? 1 : 0, 0, 0],
 ];

@@ -706,17 +706,17 @@ function SinusMap() {
 }
 
 /* ───────────── CVT pathway */
-const CVT_SRC = ['bl-eso2017', 'bl-aha2024', 'bl-respect', 'bl-actioncvt', 'bl-toact', 'bl-vellema', 'bl-ash2025', 'bl-accp2012', 'bl-vitt'];
+const CVT_SRC = ['bl-eso2017', 'bl-s2k2024', 'bl-doaccvt', 'bl-aha2024', 'bl-respect', 'bl-actioncvt', 'bl-toact', 'bl-vellema', 'bl-ash2025', 'bl-accp2012', 'bl-vitt'];
 const CVT_NODES: Record<string, TreeNode> = {
   start: { q: 'What brings CVT to mind?', help: 'Headache (70-90%), papilledema, seizures, focal deficit, encephalopathy; women of reproductive age, oral contraceptives, pregnancy or puerperium, thrombophilia, infection, cancer.', options: [
     { label: 'Suspected CVT: image now', next: 'image' },
     { label: 'Thrombocytopenia 4-42 days after an adenoviral-vector COVID vaccine', result: { tone: 'stop', title: 'Think VITT: no heparin', body: <>Check platelets, D-dimer (&gt;4000 FEU) and PF4 ELISA. Give IVIG 1 g/kg daily for 2 days and a non-heparin anticoagulant (argatroban, bivalirudin, fondaparinux, a DOAC); avoid platelet transfusion.</>, src: ['bl-vitt'] } },
   ] },
-  image: { q: 'MRI with MR venography, or CT with CT venography?', help: 'MRI + MRV is the reference standard; CT alone misses CVT, so add CTV. Signs: empty delta (contrast CT), cord sign (dense vein on plain CT). D-dimer can help before imaging except in isolated headache or symptoms >1 week (ESO 2017).', options: [
+  image: { q: 'MRI with MR venography, or CT with CT venography?', help: 'MRI + MRV is the reference standard; CT alone misses CVT, so add CTV. Signs: empty delta (contrast CT), cord sign (dense vein on plain CT). ESO 2017 allows D-dimer before imaging except in isolated headache or symptoms >1 week; the 2024 German-speaking S2k guideline advises against using D-dimer to rule out CVT.', options: [
     { label: 'Thrombosis confirmed', next: 'ich' },
     { label: 'No thrombosis on MRV or CTV', result: { tone: 'ok', title: 'CVT excluded on venography', body: <>Beware pitfalls: a hypoplastic transverse sinus, arachnoid granulations and flow artifacts mimic thrombus; a high SSS bifurcation can give a false empty delta sign.</>, src: ['bl-radiographics'] } },
   ] },
-  ich: { q: 'Is there a hemorrhagic venous infarct or ICH?', options: [
+  ich: { q: 'Is there a hemorrhagic venous infarct or ICH?', help: 'Both answers lead to the same next step: venous hemorrhage comes from congestion, so anticoagulation treats its cause.', options: [
     { label: 'Yes, hemorrhage present', next: 'anticoag', },
     { label: 'No hemorrhage', next: 'anticoag' },
   ] },
@@ -730,10 +730,10 @@ const CVT_NODES: Record<string, TreeNode> = {
     { label: 'Worse despite anticoagulation, no herniation', result: { tone: 'warn', title: 'Re-image; endovascular therapy only in selected cases', body: <>Look for new hemorrhage, thrombus propagation, seizures and hydrocephalus. TO-ACT (severe CVT: coma, mental status change, ICH or deep venous thrombosis) found no benefit of thrombectomy or local thrombolysis (mRS 0-1 at 12 months 67% vs 68%); ESO 2017 makes no recommendation, so EVT is reserved for deterioration in experienced centers (AHA 2024 algorithm).</>, src: ['bl-toact', 'bl-eso2017', 'bl-aha2024'] } },
     { label: 'Large lesion with impending herniation', result: { tone: 'stop', title: 'Decompressive craniectomy', body: <>ESO 2017 (strong): decompressive surgery to prevent death in acute CVT with parenchymal lesions and impending herniation. In case series: death 18.5%, complete recovery 30.7%. No acetazolamide, no steroids (except Behçet or other inflammatory disease).</>, src: ['bl-eso2017'] } },
   ] },
-  oral: { q: 'After the acute phase, switch to an oral anticoagulant. Why did it happen?', help: 'Warfarin (INR 2-3) or a DOAC: RE-SPECT CVT (dabigatran 150 mg twice daily after 5-15 days of heparin) and ACTION-CVT (845 patients) showed similar recurrence with less major bleeding on DOACs. ESO 2017 advised against DOACs, before these data.', options: [
+  oral: { q: 'After the acute phase, switch to an oral anticoagulant. Why did it happen?', help: 'Warfarin (INR 2-3) or a DOAC: RE-SPECT CVT (dabigatran 150 mg twice daily after 5-15 days of heparin) and ACTION-CVT (845 patients) showed similar recurrence with less major bleeding on DOACs. ESO 2017 advised against DOACs, before these data; the prospective DOAC-CVT cohort (2025) found 3% vs 3% recurrence or major bleeding, and the 2024 S2k guideline prefers DOACs after the patient stabilizes on heparin.', options: [
     { label: 'Provoked, transient factor (pregnancy, OCP, infection)', result: { tone: 'ok', title: '3-12 months of anticoagulation', body: <>Stop combined hormonal contraception for good; give prophylactic LMWH in future pregnancies and the puerperium (ESO 2017). Routine thrombophilia screening is not suggested.</>, src: ['bl-eso2017', 'bl-vellema'] } },
     { label: 'Unprovoked', result: { tone: 'warn', title: '3-12 months, reassess', body: <>Guidelines give 3-12 months; extend based on recanalization, bleeding risk and patient preference.</>, src: ['bl-eso2017', 'bl-vellema'] } },
-    { label: 'Recurrent VTE or severe thrombophilia (e.g. antiphospholipid syndrome)', result: { tone: 'stop', title: 'Consider indefinite anticoagulation', body: <>Recurrent or high-risk prothrombotic disease favors indefinite treatment. Use warfarin, not a DOAC, in antiphospholipid syndrome.</>, src: ['bl-vellema', 'bl-ash2025'] } },
+    { label: 'Recurrent VTE or severe thrombophilia (e.g. antiphospholipid syndrome)', result: { tone: 'stop', title: 'Consider longer or indefinite anticoagulation', body: <>Persisting risk factors more than double the recurrence risk (overall 1-3% per year); extend beyond 12 months case by case. In triple-positive antiphospholipid syndrome use a vitamin K antagonist, not a DOAC (German-speaking S2k guideline 2024).</>, src: ['bl-vellema', 'bl-s2k2024'] } },
   ] },
 };
 function CvtPathway() {

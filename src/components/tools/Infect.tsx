@@ -420,6 +420,358 @@ function Prophylaxis() {
   );
 }
 
+/* ═════════════════════════ Topic 2: encephalitis */
+
+/* ───────────── IEC 2013 case definition engine */
+const IEC_MINOR: { k: string; l: string; hint: string }[] = [
+  { k: 'fever', l: 'Fever ≥38 °C', hint: 'Within 72 h before or after presentation' },
+  { k: 'seizure', l: 'Seizures', hint: 'Generalized or partial, not fully explained by a known seizure disorder' },
+  { k: 'focal', l: 'New focal neurological findings', hint: 'Not present before' },
+  { k: 'csf', l: 'CSF WBC ≥5/mm³', hint: 'Pleocytosis' },
+  { k: 'mri', l: 'Neuroimaging: new parenchymal abnormality', hint: 'Suggestive of encephalitis; new or acute in onset' },
+  { k: 'eeg', l: 'EEG abnormality consistent with encephalitis', hint: 'Not attributable to another cause' },
+];
+const IEC_PRESETS: Record<string, { l: string; major: boolean; on: string[] }> = {
+  hsv: { l: 'HSV-like adult', major: true, on: ['fever', 'seizure', 'csf', 'mri', 'eeg'] },
+  early: { l: 'Early, 2 minor', major: true, on: ['fever', 'csf'] },
+  delirium: { l: 'Febrile delirium, UTI', major: false, on: ['fever'] },
+  nmdar: { l: 'Afebrile psychiatric onset', major: true, on: ['seizure', 'eeg', 'csf'] },
+};
+function IecDial({ major, n }: { major: boolean; n: number }) {
+  const W = 340, pad = 18, sx = (v: number) => pad + (v / 6) * (W - 2 * pad);
+  const col = !major ? GRAY : n >= 3 ? RED : n === 2 ? AMBER : GRAY;
+  return (
+    <svg viewBox={`0 0 ${W} 74`} className="h-auto w-full" role="img" aria-label={`Major criterion ${major ? 'met' : 'not met'}, ${n} of 6 minor criteria`}>
+      <rect x={sx(1.5)} y={22} width={sx(2.5) - sx(1.5)} height={20} rx={4} fill={AMBER} opacity={0.18} />
+      <rect x={sx(2.5)} y={22} width={sx(6) - sx(2.5) + 8} height={20} rx={4} fill={RED} opacity={0.14} />
+      <text x={sx(2)} y={16} fontSize={8.5} textAnchor="middle" fill={AMBER}>possible</text>
+      <text x={sx(4.5)} y={16} fontSize={8.5} textAnchor="middle" fill={RED}>probable / confirmed</text>
+      {[0, 1, 2, 3, 4, 5, 6].map((t) => (
+        <g key={t}>
+          <circle cx={sx(t)} cy={32} r={7} fill={t <= n && t > 0 ? col : 'transparent'} stroke="currentColor" strokeOpacity={0.35} />
+          <text x={sx(t)} y={58} fontSize={9} textAnchor="middle" fill="currentColor" className="text-muted-foreground">{t}</text>
+        </g>
+      ))}
+      <text x={W / 2} y={71} fontSize={8.5} textAnchor="middle" fill="currentColor">{major ? 'Minor criteria counted only because the major criterion is met' : 'Major criterion not met: minor criteria do not count'}</text>
+    </svg>
+  );
+}
+function IecCriteria() {
+  const [major, setMajor] = useState(true);
+  const [on, setOn] = useState<Record<string, boolean>>(() => Object.fromEntries(IEC_MINOR.map((m) => [m.k, IEC_PRESETS.hsv.on.includes(m.k)])));
+  const n = IEC_MINOR.filter((m) => on[m.k]).length;
+  const lvl = I.iec(major, n);
+  const pick = (k: string) => { const p = IEC_PRESETS[k]; setMajor(p.major); setOn(Object.fromEntries(IEC_MINOR.map((m) => [m.k, p.on.includes(m.k)]))); };
+  const tone: Tone = lvl === 2 ? 'stop' : lvl === 1 ? 'warn' : 'info';
+  const title = lvl === 2 ? `Probable encephalitis (major + ${n} minor)` : lvl === 1 ? 'Possible encephalitis (major + 2 minor)' : major ? `Not met: ${n} minor criterion${n === 1 ? '' : 'a'} (needs ≥2)` : 'Not met: no major criterion';
+  return (
+    <Frame id="iec-criteria" title="Encephalitis case definition (IEC 2013)" sub="Tick the major and minor criteria; see whether the case is possible or probable, and what makes it confirmed." src={['in-iec2013', 'in-idsa2008']}>
+      <Chips label="Presets" items={Object.entries(IEC_PRESETS).map(([v, p]) => ({ v, l: p.l }))} onPick={pick} />
+      <div className="mt-3 grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0 space-y-2">
+          <div className="text-sm font-medium">Major criterion (required)</div>
+          <Item label={<><span className="font-medium">Altered mental status ≥24 h</span><span className="block text-xs text-muted-foreground">Decreased or altered consciousness, lethargy or personality change with no alternative cause identified</span></>} tag={major ? 'Met' : 'No'} on={major} onChange={setMajor} danger />
+          <div className="pt-2 text-sm font-medium">Minor criteria</div>
+          {IEC_MINOR.map((m) => (
+            <Item key={m.k} label={<><span className="font-medium">{m.l}</span><span className="block text-xs text-muted-foreground">{m.hint}</span></>} tag={on[m.k] ? '+1' : '0'} on={!!on[m.k]} onChange={(v) => setOn({ ...on, [m.k]: v })} />
+          ))}
+        </div>
+        <div className="min-w-0 space-y-3" aria-live="polite">
+          <IecDial major={major} n={n} />
+          <Verdict tone={tone} title={title}>
+            {lvl === 0 && !major && 'The case definition starts with altered mental status lasting at least 24 hours. Fever with confusion explained by sepsis, metabolic or toxic causes is encephalopathy, not encephalitis.'}
+            {lvl === 0 && major && 'Two minor criteria are needed for possible encephalitis. Keep looking: LP, MRI and EEG each add a criterion.'}
+            {lvl >= 1 && (
+              <Bullets items={[
+                'Start acyclovir now if not already running (IDSA: all patients with suspected encephalitis pending results).',
+                'CSF: HSV-1/2 PCR, VZV PCR, enterovirus PCR, cryptococcal antigen, VDRL; serum and CSF West Nile IgM in season (CSF PCR only 57% sensitive).',
+                'If HSV PCR is negative early and suspicion stays high, repeat the LP in 3-7 days.',
+                'Send neuronal antibodies (serum and CSF) when the picture is subacute or no infection is found.',
+              ]} />
+            )}
+          </Verdict>
+          <Verdict tone="info" title="What makes it confirmed">One of: pathology showing brain inflammation consistent with encephalitis; a pathogen strongly associated with encephalitis found in an appropriate specimen; or laboratory evidence of an autoimmune condition strongly associated with encephalitis.</Verdict>
+          <p className="text-xs text-muted-foreground">The IEC definition was built for research and surveillance; it makes the word "encephalitis" mean the same thing across studies. Treat on suspicion, not on the count.</p>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ───────────── Graus 2016 autoimmune encephalitis engine */
+type GrausMode = 'possible' | 'nmdar' | 'limbic';
+const NMDAR_GROUPS: { k: string; l: string; hint: string }[] = [
+  { k: 'beh', l: 'Abnormal behavior or cognitive dysfunction', hint: 'Psychiatric symptoms, agitation, memory loss' },
+  { k: 'speech', l: 'Speech dysfunction', hint: 'Pressured speech, verbal reduction, mutism' },
+  { k: 'seiz', l: 'Seizures', hint: '' },
+  { k: 'move', l: 'Movement disorder, dyskinesias, rigidity or abnormal postures', hint: 'Orofacial dyskinesia, choreoathetosis, catatonia' },
+  { k: 'loc', l: 'Decreased level of consciousness', hint: '' },
+  { k: 'auto', l: 'Autonomic dysfunction or central hypoventilation', hint: 'Heart rate and BP swings, hyperthermia' },
+];
+const POSS_SUPPORT: { k: string; l: string }[] = [
+  { k: 'focal', l: 'New focal CNS findings' },
+  { k: 'seiz', l: 'Seizures not explained by a known seizure disorder' },
+  { k: 'csf', l: 'CSF pleocytosis (WBC >5/mm³)' },
+  { k: 'mri', l: 'MRI features suggestive of encephalitis' },
+];
+function Hexagon({ on }: { on: boolean[] }) {
+  const cx = 90, cy = 90, R = 70, r = 34;
+  const n = on.filter(Boolean).length;
+  const pt = (rad: number, a: number) => `${cx + rad * Math.cos(a)},${cy + rad * Math.sin(a)}`;
+  return (
+    <svg viewBox="0 0 180 180" className="mx-auto h-auto w-full max-w-[220px]" role="img" aria-label={`${n} of 6 anti-NMDAR symptom groups present`}>
+      {NMDAR_GROUPS.map((g, i) => {
+        const a0 = -Math.PI / 2 + (i * Math.PI) / 3 - Math.PI / 6, a1 = a0 + Math.PI / 3;
+        const am = (a0 + a1) / 2;
+        return (
+          <g key={g.k}>
+            <polygon points={`${pt(r, a0)} ${pt(R, a0)} ${pt(R, a1)} ${pt(r, a1)}`} fill={on[i] ? `hsl(${130 + i * 35} 65% 48% / .75)` : 'transparent'} stroke="currentColor" strokeOpacity={0.3} />
+            <text x={cx + 52 * Math.cos(am)} y={cy + 52 * Math.sin(am) + 3} fontSize={8} textAnchor="middle" fill="currentColor">{['Behav', 'Speech', 'Seizure', 'Move', 'LOC', 'Auton'][i]}</text>
+          </g>
+        );
+      })}
+      <circle cx={cx} cy={cy} r={r - 4} fill={n >= 4 ? RED : n === 3 ? AMBER : 'transparent'} opacity={0.2} />
+      <text x={cx} y={cy + 2} fontSize={22} fontWeight={700} textAnchor="middle" fill="currentColor">{n}</text>
+      <text x={cx} y={cy + 15} fontSize={8} textAnchor="middle" fill="currentColor">of 6</text>
+    </svg>
+  );
+}
+function GrausAe() {
+  const [mode, setMode] = useState<GrausMode>('nmdar');
+  const [excluded, setExcluded] = useState(true);
+  const [sub, setSub] = useState(true);
+  const [supp, setSupp] = useState<Record<string, boolean>>({ csf: true });
+  const [grp, setGrp] = useState<Record<string, boolean>>({ beh: true, speech: true, move: true, auto: true });
+  const [lab, setLab] = useState(true);
+  const [ter, setTer] = useState(false);
+  const [glun1, setGlun1] = useState(false);
+  const [lim, setLim] = useState({ sub: true, mri: true, csfEeg: true, ab: false });
+  const [neosOn, setNeosOn] = useState<boolean[]>(I.NEOS_ITEMS.map(() => false));
+  const groups = NMDAR_GROUPS.map((g) => !!grp[g.k]);
+  const gCount = groups.filter(Boolean).length;
+  const suppCount = POSS_SUPPORT.filter((x) => supp[x.k]).length;
+  const nm = I.nmdar(gCount, lab, ter, glun1, excluded);
+  const possible = I.possibleAE(sub, suppCount, excluded);
+  const limDef = lim.sub && lim.mri && lim.csfEeg && excluded;
+  const limAb = !limDef && lim.ab && excluded && (lim.mri || lim.csfEeg || lim.sub);
+  const ne = I.neos(neosOn);
+  const excl = <Toggle label="Reasonable exclusion of alternative causes" hint="Infection (HSV PCR), metabolic, toxic, vascular, neoplastic, psychiatric, CJD" on={excluded} onChange={setExcluded} />;
+  return (
+    <Frame id="graus-ae" title="Autoimmune encephalitis criteria (Graus 2016)" sub="Possible AE, probable and definite anti-NMDAR encephalitis, definite limbic encephalitis: tick findings and see which rule fires." src={['in-graus2016', 'in-schmitt2012', 'in-balu2019', 'in-canada2024']}>
+      <Segmented label="Criteria set" value={mode} onChange={setMode} options={[{ v: 'possible', l: 'Possible AE' }, { v: 'nmdar', l: 'Anti-NMDAR' }, { v: 'limbic', l: 'Limbic' }]} />
+      <div className="mt-3 grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0 space-y-2">
+          {mode === 'possible' && (<>
+            <Item label={<><span className="font-medium">Subacute onset (&lt;3 months)</span><span className="block text-xs text-muted-foreground">Working memory deficits, altered mental status or psychiatric symptoms</span></>} tag={sub ? 'Met' : 'No'} on={sub} onChange={setSub} danger />
+            <div className="pt-1 text-sm font-medium">At least one of</div>
+            {POSS_SUPPORT.map((x) => <Item key={x.k} label={x.l} tag={supp[x.k] ? '+1' : '0'} on={!!supp[x.k]} onChange={(v) => setSupp({ ...supp, [x.k]: v })} />)}
+            {excl}
+          </>)}
+          {mode === 'nmdar' && (<>
+            <div className="text-sm font-medium">Symptom groups (rapid onset, &lt;3 months)</div>
+            {NMDAR_GROUPS.map((g) => <Item key={g.k} label={<><span className="font-medium">{g.l}</span>{g.hint && <span className="block text-xs text-muted-foreground">{g.hint}</span>}</>} tag={grp[g.k] ? '+1' : '0'} on={!!grp[g.k]} onChange={(v) => setGrp({ ...grp, [g.k]: v })} />)}
+            <Toggle label="Supporting laboratory result" hint="EEG: focal or diffuse slowing, disorganized or epileptic activity, or extreme delta brush; or CSF pleocytosis or oligoclonal bands" on={lab} onChange={setLab} />
+            <Toggle label="Systemic teratoma" on={ter} onChange={setTer} />
+            <Toggle label="IgG anti-GluN1 antibodies (CSF)" hint="Confirm in CSF; serum-only results can mislead" on={glun1} onChange={setGlun1} />
+            {excl}
+          </>)}
+          {mode === 'limbic' && (<>
+            <Item label="Subacute (<3 months) memory deficits, seizures or psychiatric symptoms (limbic system)" tag={lim.sub ? 'Met' : 'No'} on={lim.sub} onChange={(v) => setLim({ ...lim, sub: v })} />
+            <Item label="Bilateral T2-FLAIR abnormality restricted to the medial temporal lobes" tag={lim.mri ? 'Met' : 'No'} on={lim.mri} onChange={(v) => setLim({ ...lim, mri: v })} />
+            <Item label="CSF pleocytosis (WBC >5/mm³) or EEG epileptic or slow activity over the temporal lobes" tag={lim.csfEeg ? 'Met' : 'No'} on={lim.csfEeg} onChange={(v) => setLim({ ...lim, csfEeg: v })} />
+            <Item label="Antibodies to cell-surface, synaptic or onconeural proteins" tag={lim.ab ? 'Yes' : 'No'} on={lim.ab} onChange={(v) => setLim({ ...lim, ab: v })} />
+            {excl}
+          </>)}
+        </div>
+        <div className="min-w-0 space-y-3" aria-live="polite">
+          {mode === 'possible' && (
+            <Verdict tone={possible ? 'warn' : 'info'} title={possible ? 'Possible autoimmune encephalitis' : 'Possible AE not met'}>
+              {possible ? `All three criteria met (subacute onset, ${suppCount} supporting feature${suppCount === 1 ? '' : 's'}, alternatives excluded). Send serum and CSF antibodies, screen for tumor, and consider first-line immunotherapy without waiting for antibody results.` : !sub ? 'Needs subacute onset (<3 months) of memory, mental status or psychiatric change.' : suppCount === 0 ? 'Needs at least one of: new focal findings, unexplained seizures, CSF pleocytosis, or suggestive MRI.' : 'Alternative causes must be reasonably excluded first (HSV above all).'}
+            </Verdict>
+          )}
+          {mode === 'nmdar' && (<>
+            <Hexagon on={groups} />
+            <Verdict tone={nm === 2 ? 'stop' : nm === 1 ? 'warn' : 'info'} title={nm === 2 ? 'Definite anti-NMDAR encephalitis' : nm === 1 ? 'Probable anti-NMDAR encephalitis' : 'Probable anti-NMDAR criteria not met'}>
+              {!excluded ? 'Exclude other disorders first.' : nm === 2 ? `≥1 symptom group (${gCount}) + IgG anti-GluN1 in CSF.` : nm === 1 ? (gCount >= 4 && lab ? `Rule fired: ≥4 of 6 groups (${gCount}) + supporting EEG or CSF.` : `Rule fired: 3 groups + systemic teratoma.`) : gCount >= 4 ? 'Four or more groups, but a supporting EEG or CSF result is needed.' : gCount === 3 ? 'Three groups count only with a systemic teratoma.' : `Only ${gCount} group${gCount === 1 ? '' : 's'}: needs ≥4 with a supporting test, or 3 with teratoma.`}
+            </Verdict>
+            {(nm >= 1) && <Verdict tone="info" title="Next steps"><Bullets items={['Pelvic ultrasound or MRI for ovarian teratoma (PET is insensitive); remove it if found.', 'First line: IV methylprednisolone 1 g/day × 5 days, IVIG 2 g/kg over 2-5 days, or plasma exchange (5 exchanges over 10 days).', 'No improvement in 5-10 days (severe): rituximab 1 g × 2, two weeks apart, or cyclophosphamide.']} /></Verdict>}
+            <details className="rounded-lg border p-2 text-sm">
+              <summary className="cursor-pointer font-medium">NEOS score: 1-year outcome ({ne.score}/5)</summary>
+              <div className="mt-2 space-y-1.5">
+                {I.NEOS_ITEMS.map((it, i) => <Item key={it} label={it} tag={neosOn[i] ? '+1' : '0'} on={neosOn[i]} onChange={(v) => setNeosOn(neosOn.map((o, j) => (j === i ? v : o)))} />)}
+                <p className="text-xs text-muted-foreground">Poor status (mRS ≥3) at 1 year: 3% with 0-1 points, 69% with 4-5 points (382 patients).{ne.band === 'mid' ? ' Scores of 2-3 fall between these bands.' : ''}</p>
+              </div>
+            </details>
+          </>)}
+          {mode === 'limbic' && (
+            <Verdict tone={limDef || limAb ? 'stop' : 'info'} title={limDef ? 'Definite autoimmune limbic encephalitis' : limAb ? 'Definite via antibodies' : 'Definite limbic encephalitis not met'}>
+              {limDef ? 'All four criteria met; antibodies are not required. Test them anyway: they predict tumor and treatment response.' : limAb ? 'The clinical-imaging triad is incomplete, but a cell-surface, synaptic or onconeural antibody makes it definite.' : !excluded ? 'Exclude alternatives, especially HSV (temporal lobes), glioma and post-ictal change.' : 'Needs all of the subacute limbic syndrome, bilateral medial temporal T2-FLAIR change and CSF or EEG support, or an antibody.'}
+            </Verdict>
+          )}
+          <p className="text-xs text-muted-foreground">Criteria allow treatment before antibody results return. Extreme delta brush appeared in 30% of adults with anti-NMDAR encephalitis on continuous EEG.</p>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ───────────── Antibody atlas and reverse quiz */
+function Neuron({ site, name }: { site: I.Site; name: string }) {
+  const surf = site === 'surface';
+  return (
+    <svg viewBox="0 0 300 130" className="h-auto w-full" role="img" aria-label={`${name}: ${surf ? 'cell-surface' : 'intracellular'} antigen`}>
+      <ellipse cx={120} cy={65} rx={80} ry={48} fill="currentColor" fillOpacity={0.05} stroke="currentColor" strokeOpacity={0.5} strokeWidth={2} />
+      <circle cx={120} cy={65} r={18} fill="currentColor" fillOpacity={0.1} stroke="currentColor" strokeOpacity={0.4} />
+      <text x={120} y={68} fontSize={8} textAnchor="middle" fill="currentColor">nucleus</text>
+      <line x1={200} y1={65} x2={290} y2={65} stroke="currentColor" strokeOpacity={0.4} strokeWidth={3} />
+      {[0, 1, 2, 3, 4].map((i) => {
+        const a = -Math.PI / 2 + (i - 2) * 0.5;
+        const x = 120 + 80 * Math.cos(a), y = 65 + 48 * Math.sin(a);
+        return <rect key={i} x={x - 4} y={y - 6} width={8} height={12} rx={2} fill={surf ? RED : GRAY} opacity={surf ? 0.9 : 0.35} />;
+      })}
+      {[0, 1, 2].map((i) => <circle key={i} cx={80 + i * 30} cy={88 - (i % 2) * 40} r={5} fill={surf ? GRAY : RED} opacity={surf ? 0.3 : 0.9} />)}
+      <text x={220} y={20} fontSize={9} fill={surf ? RED : 'currentColor'} fontWeight={surf ? 700 : 400}>Surface: antibody pathogenic</text>
+      <text x={220} y={32} fontSize={8} fill="currentColor" className="text-muted-foreground">→ responds to immunotherapy</text>
+      <text x={220} y={104} fontSize={9} fill={!surf ? RED : 'currentColor'} fontWeight={!surf ? 700 : 400}>Intracellular: T-cell injury</text>
+      <text x={220} y={116} fontSize={8} fill="currentColor" className="text-muted-foreground">→ treat tumor; less response</text>
+    </svg>
+  );
+}
+function shuffleIdx(n: number, seed: number) {
+  const a = Array.from({ length: n }, (_, i) => i);
+  let s = (seed * 9301 + 49297) % 233280;
+  for (let i = n - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function AntibodyMatch() {
+  const [mode, setMode] = useState<'atlas' | 'quiz'>('atlas');
+  const [id, setId] = useState('nmdar');
+  const [round, setRound] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [score, setScore] = useState({ right: 0, total: 0 });
+  const ab = I.ANTIBODIES.find((a) => a.id === id) ?? I.ANTIBODIES[0];
+  const order = useMemo(() => shuffleIdx(I.ANTIBODIES.length, 11), []);
+  const target = I.ANTIBODIES[order[round % order.length]];
+  const options = useMemo(() => {
+    const others = shuffleIdx(I.ANTIBODIES.length, round + 3).map((i) => I.ANTIBODIES[i]).filter((a) => a.id !== target.id).slice(0, 3);
+    const all = [target, ...others];
+    return shuffleIdx(all.length, round + 17).map((i) => all[i]);
+  }, [round, target]);
+  const answer = (aid: string) => { if (picked) return; setPicked(aid); setScore((s) => ({ right: s.right + (aid === target.id ? 1 : 0), total: s.total + 1 })); };
+  return (
+    <Frame id="antibody-match" title="Antibody atlas" sub="Antibody → syndrome, target site, tumor and treatment response; then the reverse quiz from clinical clues." src={['in-graus2016', 'in-canada2024', 'in-graus2021', 'in-titulaer2013', 'in-vansonderen2016']}>
+      <Segmented value={mode} onChange={(v) => { setMode(v); setPicked(null); }} options={[{ v: 'atlas', l: 'Atlas' }, { v: 'quiz', l: 'Reverse quiz' }]} />
+      {mode === 'atlas' ? (
+        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3" role="radiogroup" aria-label="Antibody">
+            {I.ANTIBODIES.map((a) => (
+              <button key={a.id} type="button" role="radio" aria-checked={id === a.id} onClick={() => setId(a.id)}
+                className={cn('rounded-lg border px-2 py-1.5 text-left text-xs transition', id === a.id ? 'border-primary bg-primary/10' : 'hover:bg-muted')}>
+                <span className="font-semibold">{a.name}</span>
+                <span className="block text-[10px]" style={{ color: a.site === 'surface' ? BLUE : AMBER }}>{a.site === 'surface' ? 'cell surface' : 'intracellular'}</span>
+              </button>
+            ))}
+          </div>
+          <div className="min-w-0 space-y-2" aria-live="polite">
+            <Neuron site={ab.site} name={ab.name} />
+            <dl className="grid gap-1.5 text-sm">
+              {([['Syndrome', ab.syndrome], ['Clues', ab.clue], ['Tumor', `${ab.tumor} (${ab.cancerPct})`], ['Response', ab.response]] as const).map(([k, v]) => (
+                <div key={k} className="rounded-lg bg-muted/50 px-2 py-1"><dt className="text-xs text-muted-foreground">{k}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-3 space-y-3">
+          <div className="flex items-center justify-between text-sm"><span className="font-medium">Clue {round + 1}</span><span className="tabular-nums text-muted-foreground">Score {score.right}/{score.total}</span></div>
+          <div className="rounded-xl border bg-muted/40 p-3 text-sm">{target.clue}. <span className="text-muted-foreground">Tumor association: {target.cancerPct}.</span></div>
+          <div className="grid gap-1.5 sm:grid-cols-2">
+            {options.map((o) => {
+              const right = picked && o.id === target.id, wrong = picked === o.id && o.id !== target.id;
+              return (
+                <button key={o.id} type="button" onClick={() => answer(o.id)} disabled={!!picked}
+                  className={cn('rounded-lg border px-3 py-2 text-left text-sm transition', right && 'border-emerald-500 bg-emerald-500/10', wrong && 'border-rose-500 bg-rose-500/10', !picked && 'hover:bg-muted')}>{o.name}</button>
+              );
+            })}
+          </div>
+          <div aria-live="polite">
+            {picked && (
+              <Verdict tone={picked === target.id ? 'ok' : 'stop'} title={picked === target.id ? `Correct: ${target.name}` : `It is ${target.name}`}>
+                {target.syndrome}; {target.site === 'surface' ? 'cell-surface target' : 'intracellular target'}; tumor: {target.tumor}. {target.response}.
+              </Verdict>
+            )}
+          </div>
+          <button type="button" onClick={() => { setRound((r) => r + 1); setPicked(null); }} className="rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-muted">Next clue</button>
+        </div>
+      )}
+    </Frame>
+  );
+}
+
+/* ───────────── Acyclovir dose */
+const ACY_DEF: Record<I.AcyAge, number> = { neo: 3.5, child: 20, adult: 70 };
+const ACY_RANGE: Record<I.AcyAge, [number, number, number]> = { neo: [1, 6, 0.1], child: [5, 60, 1], adult: [35, 200, 1] };
+function RenalBar({ crcl }: { crcl: number }) {
+  const W = 340, pad = 12, mx = 120, sx = (v: number) => pad + (Math.min(mx, v) / mx) * (W - 2 * pad);
+  const bands = [
+    { a: 0, b: 10, l: '50% q24h', c: RED }, { a: 10, b: 25, l: 'q24h', c: AMBER }, { a: 25, b: 50, l: 'q12h', c: 'hsl(55 80% 45%)' }, { a: 50, b: mx, l: 'q8h', c: GREEN },
+  ];
+  return (
+    <svg viewBox={`0 0 ${W} 58`} className="h-auto w-full" role="img" aria-label={`Creatinine clearance ${crcl} mL/min on the label dosing bands`}>
+      {bands.map((b) => (
+        <g key={b.l}>
+          <rect x={sx(b.a)} y={14} width={sx(b.b) - sx(b.a)} height={16} fill={b.c} opacity={0.3} />
+          <text x={(sx(b.a) + sx(b.b)) / 2} y={25} fontSize={8} textAnchor="middle" fill="currentColor">{b.l}</text>
+        </g>
+      ))}
+      {[0, 10, 25, 50, 120].map((t) => <text key={t} x={sx(t)} y={44} fontSize={8} textAnchor="middle" fill="currentColor" className="text-muted-foreground">{t}</text>)}
+      <path d={`M ${sx(crcl)} 12 l -5 -8 h 10 z`} fill="currentColor" />
+      <text x={W / 2} y={55} fontSize={8} textAnchor="middle" fill="currentColor">CrCl (mL/min)</text>
+    </svg>
+  );
+}
+function AcyclovirDose() {
+  const [age, setAge] = useState<I.AcyAge>('adult');
+  const [kg, setKg] = useState(ACY_DEF.adult);
+  const [crcl, setCrcl] = useState(90);
+  const [obese, setObese] = useState(false);
+  const [ibw, setIbw] = useState(70);
+  const [childMgkg, setChildMgkg] = useState<'20' | '10'>('20');
+  const [lo, hi, step] = ACY_RANGE[age];
+  const w = Math.min(hi, Math.max(lo, kg));
+  const r = I.acyclovir(age, w, crcl, obese && age === 'adult' ? Math.min(ibw, w) : undefined, childMgkg === '10' ? 10 : 20);
+  return (
+    <Frame id="acyclovir-dose" title="Acyclovir for HSV encephalitis" sub="Age, weight and renal function → dose per infusion, interval and duration." src={['in-acy-label', 'in-idsa2008']}>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0 space-y-3">
+          <Segmented label="Age" value={age} onChange={(v) => { setAge(v); setKg(ACY_DEF[v]); }} options={[{ v: 'neo', l: 'Neonate (<3 mo)' }, { v: 'child', l: '3 mo-<12 y' }, { v: 'adult', l: '≥12 y / adult' }]} />
+          <Slider label="Actual weight" value={w} min={lo} max={hi} step={step} unit=" kg" onChange={setKg} />
+          {age === 'child' && <Segmented label="Child dose basis" value={childMgkg} onChange={setChildMgkg} options={[{ v: '20', l: 'FDA label 20 mg/kg' }, { v: '10', l: 'IDSA 10 mg/kg' }]} />}
+          {age === 'adult' && (<>
+            <Slider label="Creatinine clearance" value={crcl} min={0} max={120} unit=" mL/min" onChange={setCrcl} />
+            <Toggle label="Obese: dose on ideal body weight" on={obese} onChange={setObese} />
+            {obese && <Slider label="Ideal body weight" value={Math.min(ibw, w)} min={35} max={Math.max(35, w)} unit=" kg" onChange={setIbw} />}
+          </>)}
+        </div>
+        <div className="min-w-0 space-y-3" aria-live="polite">
+          <div className="grid grid-cols-3 gap-2">
+            <Stat label="Per dose" value={`${fmt(r.perDose, r.perDose < 100 ? 1 : 0)} mg`} tone={BLUE} />
+            <Stat label="Interval" value={`q${r.interval}h`} />
+            <Stat label="Per day" value={`${fmt(r.daily, 0)} mg`} />
+          </div>
+          <p className="text-sm">{r.mgkg} mg/kg × {r.dosingWt} kg{r.useIbw ? ' (ideal body weight)' : ''}{r.pct < 100 ? ' × 50%' : ''} = <b>{fmt(r.perDose, 1)} mg</b> IV over at least 1 h. Label ceiling: 20 mg/kg q8h ({fmt(r.maxPerDose, 0)} mg per dose here).</p>
+          {age === 'adult' && <RenalBar crcl={crcl} />}
+          <Verdict tone="warn" title={`Duration: ${r.duration}`}>
+            {age === 'neo' ? 'Neonatal HSV encephalitis: 20 mg/kg q8h for 21 days (IDSA); the label lists 10 mg/kg for 10 days. HSV PCR sensitivity is lower in neonates (75-100%).' : 'Repeat the LP in 3-7 days if the first HSV PCR was negative but suspicion stays high.'}
+          </Verdict>
+          <Verdict tone="info" title="Kidney protection">Infuse over at least 1 hour with adequate hydration: acyclovir crystals can form in renal tubules. Monitor renal function and recalculate the interval when clearance falls.</Verdict>
+          {age === 'child' && <p className="text-xs text-muted-foreground">Label bands for renal impairment are given for adults; adjust children with renal impairment with pediatric pharmacy input.</p>}
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
 /* ═════════════════════════ registry */
 export const TOOLS_INFECT: Record<string, () => ReactElement> = {
   'csf-interpreter': () => <CsfInterpreter />,
@@ -427,5 +779,8 @@ export const TOOLS_INFECT: Record<string, () => ReactElement> = {
   'empiric-abx': () => <EmpiricAbx />,
   'bms': () => <BmsTool />,
   'prophylaxis': () => <Prophylaxis />,
+  'iec-criteria': () => <IecCriteria />,
+  'graus-ae': () => <GrausAe />,
+  'antibody-match': () => <AntibodyMatch />,
+  'acyclovir-dose': () => <AcyclovirDose />,
 };
-void fmt;

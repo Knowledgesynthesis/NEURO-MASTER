@@ -57,7 +57,7 @@ const sources: Source[] = [
   { id: 'bl-phases', label: 'Greving JP et al. Development of the PHASES score for prediction of risk of rupture of intracranial aneurysms. Lancet Neurol 2014;13:59-66', year: 2014, url: 'https://pubmed.ncbi.nlm.nih.gov/24290159/', note: 'abstract; point and risk table read in secondary reproductions' },
   { id: 'bl-phases-table', label: 'PHASES score items and 5-year risk by score, Table 1 in a PMC article reproducing Greving 2014', year: 2015, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4471401/table/tab1', note: 'secondary table' },
   /* CVT */
-  { id: 'bl-aha2024', label: 'Saposnik G et al. Diagnosis and management of cerebral venous thrombosis: AHA scientific statement. Stroke 2024;55:e77-e90', year: 2024, url: 'https://pubmed.ncbi.nlm.nih.gov/38284265/', note: 'abstract only' },
+  { id: 'bl-aha2024', label: 'Saposnik G et al. Diagnosis and management of cerebral venous thrombosis: AHA scientific statement. Stroke 2024;55:e77-e90', year: 2024, url: 'https://doi.org/10.1161/STR.0000000000000456', note: 'abstract only (PubMed 38284265)' },
   { id: 'bl-eso2017', label: 'Ferro JM et al. European Stroke Organization guideline for the diagnosis and treatment of cerebral venous thrombosis. Eur Stroke J 2017;2:195-221', year: 2017, url: 'https://pmc.ncbi.nlm.nih.gov/articles/6454824' },
   { id: 'bl-vellema', label: 'Vellema J, van de Munckhof A, Coutinho JM. Cerebral venous thrombosis: current management, recent advances and future directions. Int J Stroke 2025;20:1177-87', year: 2025, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12664938' },
   { id: 'bl-respect', label: 'Ferro JM et al. Safety and efficacy of dabigatran etexilate vs dose-adjusted warfarin in cerebral venous thrombosis (RE-SPECT CVT). JAMA Neurol 2019;76:1457-65', year: 2019, url: 'https://pubmed.ncbi.nlm.nih.gov/31479105/', note: 'abstract only' },
@@ -68,6 +68,8 @@ const sources: Source[] = [
   { id: 'bl-ash2025', label: 'Monagle P et al. ASH/ISTH 2024 updated guidelines for treatment of venous thromboembolism in pediatric patients. Blood Adv 2025;9:2587-636', year: 2025, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12235321/' },
   { id: 'bl-ash2018', label: 'Monagle P et al. ASH 2018 guidelines for management of VTE: treatment of pediatric venous thromboembolism. Blood Adv 2018;2:3292-316', year: 2018, url: 'https://pmc.ncbi.nlm.nih.gov/articles/6258911' },
   { id: 'bl-accp2012', label: 'Monagle P et al. Antithrombotic therapy in neonates and children (ACCP 9th ed). Chest 2012;141:e737S-e801S', year: 2012, url: 'https://pmc.ncbi.nlm.nih.gov/articles/3278066' },
+  { id: 'bl-s2k2024', label: 'Weimar C et al. New recommendations on cerebral venous and dural sinus thrombosis from the German consensus-based (S2k) guideline. Neurol Res Pract 2024;6:23', year: 2024, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11027218' },
+  { id: 'bl-doaccvt', label: 'van de Munckhof A et al. Direct oral anticoagulants versus vitamin K antagonists for cerebral venous thrombosis (DOAC-CVT). Lancet Neurol 2025;24:199-207', year: 2025, url: 'https://pubmed.ncbi.nlm.nih.gov/39986309/', note: 'abstract only' },
   { id: 'bl-vitt', label: 'American Society of Hematology: Vaccine-induced immune thrombotic thrombocytopenia, frequently asked questions (version 1.9, May 2022)', year: 2022, url: 'https://www.hematology.org/covid-19/vaccine-induced-immune-thrombotic-thrombocytopenia' },
 ];
 
@@ -155,23 +157,23 @@ const caseIch: CaseFile[] = [
     steps: [
       { prompt: 'A 71-year-old woman with mechanical mitral valve on warfarin has sudden left weakness and headache 70 min ago. GCS 13, BP 212/108 mmHg. CT: right putaminal ICH, no IVH.', data: [{ label: 'BP', value: '212/108 mmHg', flag: 'high' }, { label: 'GCS', value: '13', flag: 'low' }, { label: 'Weight', value: '74 kg' }], choices: [
         { text: 'Start reversal now from the history; send INR', correct: true, feedback: 'Right. Reversal starts within 60 min of arrival; do not wait for coagulation results (2026 COR 2a).' },
-        { text: 'Wait for the INR before choosing a dose', feedback: 'Dosing needs the INR, but the 2026 guideline says not to delay reversal for results; point-of-care INR or start and adjust.' },
+        { text: 'Wait for the laboratory INR before choosing a PCC dose or giving anything', feedback: 'Dosing needs the INR, but the 2026 guideline says not to delay reversal for results; point-of-care INR or start and adjust.' },
         { text: 'Give fresh frozen plasma while waiting', feedback: 'PCC is preferred over FFP for INR ≥2 (COR 1): faster, smaller volume.' },
       ] },
       { prompt: 'Point-of-care INR returns 4.8. What reversal?', data: [{ label: 'INR', value: '4.8', flag: 'high' }], choices: [
         { text: '4F-PCC 1850 units + vitamin K 10 mg IV', feedback: '1850 units is 25 U/kg, the INR 2-<4 band. At INR 4.8 the label gives 35 U/kg.' },
         { text: '4F-PCC 2590 units + vitamin K 10 mg IV', correct: true, feedback: 'INR 4-6: 35 U/kg × 74 kg = 2590 units (under the 3500 cap), plus vitamin K to prevent rebound.' },
-        { text: '4F-PCC 3700 units alone', feedback: '50 U/kg is for INR >6, and vitamin K must accompany PCC.' },
+        { text: '4F-PCC 3700 units alone, repeated if the INR stays above 1.5', feedback: '50 U/kg is for INR >6, and vitamin K must accompany PCC.' },
       ] },
       { prompt: 'BP is still 210/105 mmHg. Which plan?', choices: [
         { text: 'Nicardipine 5 mg/h, +2.5 mg/h every 5-15 min, SBP 130-140 within 30-60 min', correct: true, feedback: 'Initial SBP 140-220 → 130-140 within 30-60 min (COR 1); nicardipine label titration, max 15 mg/h.' },
         { text: 'Labetalol to SBP below 120 within 15 min', feedback: 'Below 130 is the floor; very rapid deep lowering risks kidney injury (ATACH-2).' },
-        { text: 'Hold antihypertensives; high BP protects perfusion', feedback: 'INTERACT2 and INTERACT3 support early lowering to reduce hematoma growth and improve outcome.' },
+        { text: 'Hold all antihypertensives for 24 h because the high BP protects perihematomal perfusion', feedback: 'INTERACT2 and INTERACT3 support early lowering to reduce hematoma growth and improve outcome.' },
       ] },
       { prompt: 'Day 10: hematoma stable. The cardiologist asks when to restart warfarin for the mechanical valve.', choices: [
         { text: 'Never; ICH is a permanent contraindication', feedback: 'A mechanical valve carries high thromboembolic risk; the 2026 guideline supports restarting.' },
         { text: 'Restart now, between day 6 and 14 (COR 2a)', correct: true, feedback: 'For mechanical valves or LVADs, resuming anticoagulation 6-14 days after ICH is reasonable (COR 2a).' },
-        { text: 'Switch to a DOAC at 3 months', feedback: 'DOACs are not used for mechanical valves, and 3 months leaves the valve unprotected.' },
+        { text: 'Switch to a DOAC at 3 months, once the hematoma has resolved on CT', feedback: 'DOACs are not used for mechanical valves, and 3 months leaves the valve unprotected.' },
       ] },
     ],
     takeaway: 'Reverse warfarin from the history within the hour with INR-banded 4F-PCC plus vitamin K, bring SBP to 130-140 within 30-60 min, and plan anticoagulation restart for a mechanical valve at 6-14 days.',
@@ -182,7 +184,7 @@ const caseIch: CaseFile[] = [
     steps: [
       { prompt: 'A 74-year-old with mild memory complaints has a 52-mL left parietal lobar ICH without IVH, GCS 12, mRS 0 before, 6 h from onset. Not on antithrombotics. BP 168/90 mmHg.', data: [{ label: 'Volume (ABC/2)', value: '52 mL', flag: 'high' }, { label: 'GCS', value: '12', flag: 'low' }], choices: [
         { text: 'ICH score 2 (GCS 1, volume 1); full support', correct: true, feedback: 'GCS 5-12 = 1, volume ≥30 = 1, no IVH, supratentorial, age <80: score 2 (26% derivation mortality). Full support.' },
-        { text: 'ICH score 3; discuss comfort care', feedback: 'Age 74 scores 0 and there is no IVH. And scores alone should not drive limits.' },
+        { text: 'ICH score 3 (GCS, volume, age); discuss comfort care with the family today', feedback: 'Age 74 scores 0 and there is no IVH. And scores alone should not drive limits.' },
         { text: 'ICH score 1; no surgical question', feedback: 'Both GCS 12 and 52 mL score a point.' },
       ] },
       { prompt: 'Neurosurgery asks about evacuation.', choices: [
@@ -193,11 +195,11 @@ const caseIch: CaseFile[] = [
       { prompt: 'MRI after surgery shows multiple strictly lobar microbleeds and cortical superficial siderosis. What is the likely cause?', data: [{ label: 'Microbleeds', value: 'lobar, >10' }, { label: 'Siderosis', value: 'present', flag: 'high' }], choices: [
         { text: 'Hypertensive arteriopathy', feedback: 'That pattern is deep (basal ganglia, thalamus, pons).' },
         { text: 'Probable cerebral amyloid angiopathy (Boston v2.0)', correct: true, feedback: 'Age ≥50 with ≥2 strictly lobar hemorrhagic lesions meets probable CAA.' },
-        { text: 'Cavernous malformation', feedback: 'Multiple lobar microbleeds with siderosis in an older adult points to CAA.' },
+        { text: 'Multiple cavernous malformations (familial cavernomatosis)', feedback: 'Multiple lobar microbleeds with siderosis in an older adult points to CAA.' },
       ] },
       { prompt: 'Long-term plan?', choices: [
-        { text: 'BP below 130/80 mmHg; avoid regular NSAIDs; counsel on high recurrence risk', correct: true, feedback: 'Lobar ICH with siderosis predicts recurrent ICH; BP <130/80 (2a); NSAIDs potentially harmful (2026).' },
-        { text: 'Aspirin for primary prevention', feedback: 'No indication here, and lobar CAA carries a high bleeding risk.' },
+        { text: 'BP <130/80, no regular NSAIDs, counsel on recurrence', correct: true, feedback: 'Lobar ICH with siderosis predicts recurrent ICH; BP <130/80 (2a); NSAIDs potentially harmful (2026).' },
+        { text: 'Aspirin 81 mg daily for primary prevention of ischemic stroke', feedback: 'No indication here, and lobar CAA carries a high bleeding risk.' },
         { text: 'High-dose statin to prevent recurrence', feedback: 'The 2026 guideline calls the statin balance uncertain after ICH.' },
       ] },
     ],
@@ -258,15 +260,15 @@ const sah: Topic = {
 const T2 = 'sah';
 const qSah: Question[] = [
   { id: 'sah-1', topic: T2, stem: 'A 34-year-old woman had a severe headache that peaked over 20 min while reading. She is alert with a normal exam and full neck flexion; no loss of consciousness, no neck pain. Which conclusion does the Ottawa SAH Rule support?', choices: ['CT is required because the headache is severe', 'CT and LP are required because she is under 40', 'SAH is ruled out without further testing', 'CTA is required because the onset was at rest', 'The rule does not apply to women'], answer: 2, why: 'She meets the inclusion criteria and none of the six items (age ≥40, neck pain or stiffness, witnessed LOC, exertional onset, instantly peaking pain, limited neck flexion). A negative rule had 100% sensitivity in validation. Severity alone is an inclusion criterion, not an item, and youth lowers rather than raises risk.', src: ['bl-perry2013', 'bl-perry2017'] },
-  { id: 'sah-2', topic: T2, stem: 'A 52-year-old had a thunderclap headache 3 h ago, has a normal neurological exam, and a non-contrast CT on a modern scanner read by a neuroradiologist is normal. What next?', choices: ['Lumbar puncture now for xanthochromia', 'CT angiography of the head', 'Discharge: SAH is excluded by the early CT', 'MRI with FLAIR in 24 h', 'Lumbar puncture in 6-12 h'], answer: 2, why: 'Within 6 h of onset, modern CT found every SAH (121/121) and the AHA 2023 guideline says it is reasonable to exclude aSAH this way in patients without new deficits (COR 2a). LP is for CT-negative patients presenting after 6 h or with a deficit, and an LP now would be too early for xanthochromia anyway.', src: ['bl-perry2011', 'bl-aha2023'] },
+  { id: 'sah-2', topic: T2, stem: 'A 52-year-old had a thunderclap headache 3 h ago, has a normal neurological exam, and a non-contrast CT on a modern scanner read by a neuroradiologist is normal. What next?', choices: ['Lumbar puncture now for xanthochromia', 'CT angiography of the head', 'Discharge: SAH is excluded by the early CT', 'Admit for MRI with FLAIR and susceptibility sequences in 24 h', 'Lumbar puncture in 6-12 h'], answer: 2, why: 'Within 6 h of onset, modern CT found every SAH (121/121) and the AHA 2023 guideline says it is reasonable to exclude aSAH this way in patients without new deficits (COR 2a). LP is for CT-negative patients presenting after 6 h or with a deficit, and an LP now would be too early for xanthochromia anyway.', src: ['bl-perry2011', 'bl-aha2023'] },
   { id: 'sah-3', topic: T2, stem: 'A 47-year-old with aSAH is drowsy but opens eyes to voice and is confused. GCS 13; no motor deficit. CT shows thick cisternal blood without IVH. Which grades are correct?', choices: ['Hunt-Hess II, WFNS I, modified Fisher 2', 'Hunt-Hess IV, WFNS IV, modified Fisher 4', 'Hunt-Hess III, WFNS III, modified Fisher 4', 'Hunt-Hess II, WFNS II, modified Fisher 1', 'Hunt-Hess III, WFNS II, modified Fisher 3'], answer: 4, why: 'Confusion or lethargy is Hunt-Hess III. WFNS uses GCS: 13-14 without a motor deficit is grade II (III only with a deficit). Thick cisternal clot without IVH is modified Fisher 3. WFNS IV needs GCS 7-12, and modified Fisher 4 needs IVH.', src: ['bl-grades-table', 'bl-mfisher'] },
-  { id: 'sah-4', topic: T2, stem: 'A patient with aSAH is admitted at 23:00. The ruptured anterior communicating aneurysm is suitable for coiling or clipping; she is WFNS II. When and how should it be treated?', choices: ['Clipping after day 14 when vasospasm has passed', 'Coiling as early as feasible, preferably within 24 h', 'Antifibrinolytics until elective clipping at 72 h', 'Coiling only if she rebleeds', 'Clipping on day 3-7 to avoid early swelling'], answer: 1, why: 'Securing as early as feasible, preferably within 24 h, reduces rebleeding (COR 1). For a good-grade anterior aneurysm suitable for both, coiling gives better 1-year outcome (COR 1). Delayed surgery exposes her to rebleeding of 35-40% over 4 weeks, and antifibrinolytics do not improve outcome.', src: ['bl-aha2023', 'bl-vangijn', 'bl-ultra'] },
-  { id: 'sah-5', topic: T2, stem: 'On the ICU, the nurse asks to give nimodipine through the central line because the NG tube came out. What is the correct response?', choices: ['Give the same dose IV over 1 h', 'Hold nimodipine until oral intake resumes in a few days', 'Switch to IV nicardipine at the same mg dose', 'Never give it IV; replace the NG tube and continue 60 mg every 4 h', 'Give a double oral dose when the tube is replaced'], answer: 3, why: 'The label forbids intravenous or parenteral administration of oral nimodipine; it can cause cardiovascular collapse. Continue 60 mg every 4 h by NG for 21 days. Stopping loses the outcome benefit, nicardipine is not a substitute with proven DCI benefit, and doubling a dose risks hypotension.', src: ['bl-nymalize', 'bl-aha2023'] },
-  { id: 'sah-6', topic: T2, stem: 'On day 7 after aSAH, a patient becomes confused with new right arm weakness lasting 2 h. Sodium 136 mmol/L, no hydrocephalus on CT. TCD: left MCA 210 cm/s, ICA 32 cm/s. What is the best immediate step?', choices: ['Raise blood pressure and keep euvolemia; consider angiography', 'Give 1 L of fluid bolus every hour to reach hypervolemia', 'Start IV magnesium infusion', 'Lower SBP to below 140 mmHg', 'Begin high-dose atorvastatin'], answer: 0, why: 'This is DCI (new focal deficit ≥1 h, day 7, other causes excluded) with severe vasospasm (MCA >200, Lindegaard 6.6). The guideline supports raising BP with euvolemia for symptomatic DCI and considering endovascular therapy. Hypervolemia is harmful, and magnesium and statins are not recommended; lowering BP worsens ischemia.', src: ['bl-aha2023', 'bl-flynn', 'bl-tcd-table'] },
+  { id: 'sah-4', topic: T2, stem: 'A patient with aSAH is admitted at 23:00. The ruptured anterior communicating aneurysm is suitable for coiling or clipping; she is WFNS II. When and how should it be treated?', choices: ['Clipping after day 14 when vasospasm has passed', 'Coiling as early as feasible, preferably within 24 h', 'Antifibrinolytics until elective clipping at 72 h', 'Coiling only if she rebleeds', 'Clipping on day 3-7 once early brain swelling has settled'], answer: 1, why: 'Securing as early as feasible, preferably within 24 h, reduces rebleeding (COR 1). For a good-grade anterior aneurysm suitable for both, coiling gives better 1-year outcome (COR 1). Delayed surgery exposes her to rebleeding of 35-40% over 4 weeks, and antifibrinolytics do not improve outcome.', src: ['bl-aha2023', 'bl-vangijn', 'bl-ultra'] },
+  { id: 'sah-5', topic: T2, stem: 'On the ICU, the nurse asks to give nimodipine through the central line because the NG tube came out. What is the correct response?', choices: ['Give the same dose IV over 1 h', 'Hold nimodipine until oral intake resumes in a few days', 'Switch to IV nicardipine at the same mg dose', 'Never IV; replace the NG tube and continue 60 mg every 4 h', 'Give a double oral dose when the tube is replaced'], answer: 3, why: 'The label forbids intravenous or parenteral administration of oral nimodipine; it can cause cardiovascular collapse. Continue 60 mg every 4 h by NG for 21 days. Stopping loses the outcome benefit, nicardipine is not a substitute with proven DCI benefit, and doubling a dose risks hypotension.', src: ['bl-nymalize', 'bl-aha2023'] },
+  { id: 'sah-6', topic: T2, stem: 'On day 7 after aSAH, a patient becomes confused with new right arm weakness lasting 2 h. Sodium 136 mmol/L, no hydrocephalus on CT. TCD: left MCA 210 cm/s, ICA 32 cm/s. What is the best immediate step?', choices: ['Raise blood pressure and keep euvolemia; consider angiography', 'Give 1-L fluid boluses every hour to reach hypervolemia (triple H)', 'Start IV magnesium infusion', 'Lower SBP to below 140 mmHg', 'Begin high-dose atorvastatin'], answer: 0, why: 'This is DCI (new focal deficit ≥1 h, day 7, other causes excluded) with severe vasospasm (MCA >200, Lindegaard 6.6). The guideline supports raising BP with euvolemia for symptomatic DCI and considering endovascular therapy. Hypervolemia is harmful, and magnesium and statins are not recommended; lowering BP worsens ischemia.', src: ['bl-aha2023', 'bl-flynn', 'bl-tcd-table'] },
   { id: 'sah-7', topic: T2, stem: 'TCD on day 5: right MCA mean velocity 150 cm/s, extracranial right ICA 75 cm/s. The patient has a fever of 39 °C and hemoglobin 8 g/dL. What does this show?', choices: ['Moderate vasospasm', 'Severe vasospasm', 'Hyperemia rather than vasospasm', 'Normal findings for day 5', 'Proximal ICA occlusion'], answer: 2, why: 'The Lindegaard ratio is 150/75 = 2. Below 3 with high MCA velocity means global hyperdynamic flow, as from fever and anemia, not focal narrowing. Vasospasm needs a ratio ≥3, and severe vasospasm >200 cm/s or a ratio >6.', src: ['bl-tcd-table', 'bl-bauer'] },
-  { id: 'sah-8', topic: T2, stem: 'A patient with aSAH develops sodium 127 mmol/L on day 4 with high urine sodium and a falling CVP and weight. What is the best management?', choices: ['Fluid restriction to 800 mL/day', 'Isotonic fluids to stay euvolemic and fludrocortisone', 'Tolvaptan to correct the sodium quickly', 'Hypotonic fluids to dilute urine', 'No treatment until sodium is under 120'], answer: 1, why: 'Natriuresis with volume loss (cerebral salt wasting picture) in the DCI window needs euvolemia; mineralocorticoids are reasonable (COR 2a), and fludrocortisone reduced sodium loss in trials. Fluid restriction or aquaretics invite hypovolemia and DCI, and waiting allows further fall.', src: ['bl-aha2023'] },
+  { id: 'sah-8', topic: T2, stem: 'A patient with aSAH develops sodium 127 mmol/L on day 4 with high urine sodium and a falling CVP and weight. What is the best management?', choices: ['Fluid restriction to 800 mL per day, treating it as SIADH', 'Isotonic fluids to stay euvolemic and fludrocortisone', 'Tolvaptan to correct the sodium quickly', 'Hypotonic fluids to dilute urine', 'No treatment until sodium is under 120'], answer: 1, why: 'Natriuresis with volume loss (cerebral salt wasting picture) in the DCI window needs euvolemia; mineralocorticoids are reasonable (COR 2a), and fludrocortisone reduced sodium loss in trials. Fluid restriction or aquaretics invite hypovolemia and DCI, and waiting allows further fall.', src: ['bl-aha2023'] },
   { id: 'sah-9', topic: T2, stem: 'A 72-year-old woman in the US with hypertension has an incidental 8-mm posterior communicating artery aneurysm and no prior SAH. What is her PHASES score and 5-year rupture risk?', choices: ['5 points, 1.3%', '9 points, 4.3%', '7 points, 2.4%', '4 points, 0.9%', '11 points, 7.2%'], answer: 1, why: 'Population 0, hypertension 1, age ≥70 1, size 7.0-9.9 mm 3, earlier SAH 0, site Pcom 4: total 9, which carries a 4.3% 5-year risk. Scoring Pcom as MCA (2) gives 7 and 2.4%, a common slip.', src: ['bl-phases', 'bl-phases-table'] },
-  { id: 'sah-10', topic: T2, stem: 'A resident proposes tranexamic acid 1 g IV now and every 8 h for a patient with aSAH awaiting coiling tomorrow morning. What is the best reply?', choices: ['Agree: it lowers rebleeding and improves outcome', 'Agree, but limit it to 72 h', 'Use aminocaproic acid instead; it improves outcome', 'Give it only if the aneurysm is posterior', 'Decline: routine antifibrinolytics do not improve outcome'], answer: 4, why: 'ULTRA showed no improvement in 6-month outcome (good outcome 60% vs 64%) despite a nonsignificant fall in rebleeding (10% vs 14%); AHA 2023 rates routine antifibrinolytics COR 3: No benefit and ESO 2026 recommends against them. Early aneurysm repair is the effective way to prevent rebleeding.', src: ['bl-ultra', 'bl-aha2023', 'bl-eso2026sah'] },
+  { id: 'sah-10', topic: T2, stem: 'A resident proposes tranexamic acid 1 g IV now and every 8 h for a patient with aSAH awaiting coiling tomorrow morning. What is the best reply?', choices: ['Agree: it lowers rebleeding and improves outcome', 'Agree, but limit it to 72 h', 'Use aminocaproic acid instead, since it improves the outcome', 'Give it only if the aneurysm is posterior', 'Decline: routine antifibrinolytics do not improve outcome'], answer: 4, why: 'ULTRA showed no improvement in 6-month outcome (good outcome 60% vs 64%) despite a nonsignificant fall in rebleeding (10% vs 14%); AHA 2023 rates routine antifibrinolytics COR 3: No benefit and ESO 2026 recommends against them. Early aneurysm repair is the effective way to prevent rebleeding.', src: ['bl-ultra', 'bl-aha2023', 'bl-eso2026sah'] },
 ];
 const fcSah: Flashcard[] = [
   { id: 'fc-sah-1', topic: T2, front: 'Causes of spontaneous SAH', back: 'About 85% ruptured saccular aneurysm, 10% perimesencephalic (benign), 5% rare causes.' },
@@ -291,12 +293,12 @@ const caseSah: CaseFile[] = [
       { prompt: 'A 45-year-old man had a sudden severe headache while lifting weights 8 h ago. Alert, normal exam, neck stiff. Does the Ottawa rule rule out SAH?', data: [{ label: 'Onset', value: 'during exertion, 8 h ago' }, { label: 'Neck', value: 'stiff', flag: 'high' }], choices: [
         { text: 'No: age ≥40, exertion and neck stiffness are positive items', correct: true, feedback: 'Any one item means investigate; he has three.' },
         { text: 'Yes: he is alert with a normal exam', feedback: 'Alert and intact makes him eligible for the rule, not negative on it.' },
-        { text: 'The rule does not apply after 6 h', feedback: 'Timing affects the CT strategy, not the rule.' },
+        { text: 'Not applicable: the rule is valid only within 6 h of headache onset', feedback: 'Timing affects the CT strategy, not the rule.' },
       ] },
       { prompt: 'Non-contrast CT is normal. What next?', choices: [
         { text: 'Discharge with analgesia', feedback: 'At 8 h a normal CT does not exclude SAH.' },
         { text: 'LP for xanthochromia (or CTA)', correct: true, feedback: 'CT negative and >6 h: LP is recommended (COR 1); he is >6 h from onset so xanthochromia can be present.' },
-        { text: 'Repeat CT in 24 h', feedback: 'CT sensitivity falls with time.' },
+        { text: 'Repeat non-contrast CT in 24 h to look for delayed blood', feedback: 'CT sensitivity falls with time.' },
       ] },
       { prompt: 'CSF is xanthochromic. CTA: 6-mm left MCA aneurysm. GCS 15, no deficit, thin SAH, no IVH. Grade him.', data: [{ label: 'GCS', value: '15' }, { label: 'CT', value: 'thin SAH, no IVH' }], choices: [
         { text: 'WFNS I, modified Fisher 1', correct: true, feedback: 'GCS 15 = WFNS I; thin SAH without IVH = modified Fisher 1.' },
@@ -304,8 +306,8 @@ const caseSah: CaseFile[] = [
         { text: 'WFNS I, modified Fisher 3', feedback: 'Grade 3 is thick cisternal clot.' },
       ] },
       { prompt: 'Orders on admission?', choices: [
-        { text: 'Secure aneurysm within 24 h; nimodipine 60 mg every 4 h × 21 days; short-acting BP control', correct: true, feedback: 'All three are core recommendations.' },
-        { text: 'Tranexamic acid until clipping on day 10', feedback: 'Antifibrinolytics do not improve outcome, and delaying repair invites rebleeding.' },
+        { text: 'Secure within 24 h; nimodipine 60 mg q4h × 21 d; short-acting BP agents', correct: true, feedback: 'All three are core recommendations.' },
+        { text: 'Tranexamic acid 1 g every 8 h until a planned elective clipping on day 10', feedback: 'Antifibrinolytics do not improve outcome, and delaying repair invites rebleeding.' },
         { text: 'Prophylactic phenytoin and fluids for hypervolemia', feedback: 'Avoid phenytoin; hypervolemia is harmful.' },
       ] },
     ],
@@ -317,21 +319,21 @@ const caseSah: CaseFile[] = [
     steps: [
       { prompt: 'A 58-year-old woman, coiled for an ACom aneurysm on day 0 (Hunt-Hess III, modified Fisher 4), becomes abulic with new leg weakness on day 6. What should you exclude before calling it DCI?', data: [{ label: 'Day', value: '6' }, { label: 'mFisher', value: '4', flag: 'high' }], choices: [
         { text: 'Hydrocephalus, hyponatremia, seizures, infection', correct: true, feedback: 'DCI is a diagnosis of exclusion; these mimic it.' },
-        { text: 'Nothing; day 6 with mFisher 4 is DCI', feedback: 'The definition requires other causes to be excluded.' },
+        { text: 'Nothing: day 6 with modified Fisher 4 is DCI until proven otherwise', feedback: 'The definition requires other causes to be excluded.' },
         { text: 'Rebleeding of the coiled aneurysm only', feedback: 'Possible, but not the only mimic.' },
       ] },
       { prompt: 'CT: no hydrocephalus. Na 135. TCD: right ACA velocities high; left MCA 140 cm/s, ICA 38 cm/s.', data: [{ label: 'Left MCA', value: '140 cm/s', flag: 'high' }, { label: 'Lindegaard', value: '3.7', flag: 'high' }], choices: [
         { text: 'Hyperemia, ratio <3', feedback: '140/38 = 3.7, above 3.' },
         { text: 'Moderate vasospasm by TCD; DCI clinically', correct: true, feedback: 'MCA 130-200 with ratio 3-6 = moderate; the deficit lasts ≥1 h with mimics excluded: DCI.' },
-        { text: 'Severe vasospasm', feedback: 'Severe needs >200 cm/s or ratio >6.' },
+        { text: 'Severe vasospasm needing immediate angioplasty', feedback: 'Severe needs >200 cm/s or ratio >6.' },
       ] },
       { prompt: 'Management?', choices: [
         { text: 'Raise BP, keep euvolemia, continue nimodipine; consider angiography', correct: true, feedback: 'Induced hypertension with euvolemia for symptomatic DCI; endovascular therapy in selected cases.' },
         { text: 'Lower BP to protect the coiled aneurysm', feedback: 'The aneurysm is secured; low BP worsens ischemia.' },
-        { text: 'IV magnesium and atorvastatin', feedback: 'Not recommended (AHA 2023, ESO 2026).' },
+        { text: 'IV magnesium infusion plus atorvastatin 80 mg to reverse the spasm', feedback: 'Not recommended (AHA 2023, ESO 2026).' },
       ] },
       { prompt: 'Nimodipine causes SBP drops to 95 mmHg after each dose.', choices: [
-        { text: 'Stop nimodipine for the rest of the course', feedback: 'Its outcome benefit is the strongest in SAH care; adjust rather than stop.' },
+        { text: 'Stop nimodipine for the rest of the course, since vasospasm has already begun', feedback: 'Its outcome benefit is the strongest in SAH care; adjust rather than stop.' },
         { text: 'Give it intravenously to titrate', feedback: 'Never IV.' },
         { text: 'Keep the course; consider smaller, more frequent doses and support BP', correct: true, feedback: 'Monitor and adjust the schedule to avoid hypotension while finishing 21 days.' },
       ] },
@@ -341,4 +343,167 @@ const caseSah: CaseFile[] = [
   },
 ];
 
-/*__CVT__*/
+/* ═════════════════════════ Topic 3: cerebral venous thrombosis */
+const cvt: Topic = {
+  id: 'cvt',
+  name: 'Cerebral venous thrombosis',
+  short: 'CVT',
+  pillar: 'stroke',
+  hue: 20,
+  icon: 'Waves',
+  oneLiner: 'Think of CVT in any young person, above all a woman on estrogen or around pregnancy, with a new headache, papilledema, seizures or a hemorrhage outside an arterial territory; confirm with venography and anticoagulate even when the scan shows blood.',
+  bigIdeas: [
+    'CVT causes 0.5-3% of strokes and strikes the young: women of reproductive age, estrogen users, pregnancy and the puerperium, prothrombotic states.',
+    'Blocked venous outflow raises venous and intracranial pressure: edema, venous infarcts and congestive hemorrhage that ignore arterial territories.',
+    'CT alone misses CVT: ask for CT or MR venography. Bilateral thalamic edema means the deep venous system.',
+    'Therapeutic heparin (LMWH preferred) is the treatment even with hemorrhage, because the bleed comes from venous congestion.',
+    'After stabilization, warfarin or a DOAC for 3-12 months; DOACs match warfarin in RE-SPECT CVT, ACTION-CVT and DOAC-CVT.',
+    'Deterioration despite anticoagulation: re-image; decompressive craniectomy saves lives with impending herniation; thrombectomy showed no benefit in TO-ACT.',
+  ],
+  tools: ['sinus-map', 'cvt-pathway'],
+  facts: [
+    { title: 'Definitions', body: '- Cerebral venous thrombosis (CVT): thrombosis of the dural venous sinuses, the cortical veins or the deep cerebral veins. Older names: cerebral venous sinus thrombosis; in children the usual term is cerebral sinovenous thrombosis (CSVT).\n- Venous infarct: parenchymal edema or infarction from venous outflow obstruction, often hemorrhagic and not matching an arterial territory.\n- Isolated intracranial hypertension: headache, papilledema and sometimes a sixth nerve palsy without focal lesions.\n- VITT: vaccine-induced immune thrombotic thrombocytopenia, a PF4-antibody syndrome after adenoviral-vector COVID-19 vaccines.', src: ['bl-aha2024', 'bl-ranjan', 'bl-vitt'] },
+    { title: 'Venous anatomy', body: '- Superficial system: cortical veins (including the veins of Trolard and Labbé) drain to the superior sagittal sinus (SSS) and transverse sinuses.\n- Deep system: internal cerebral veins and basal veins join the vein of Galen, which with the inferior sagittal sinus forms the straight sinus.\n- SSS and straight sinus meet at the torcula, then flow through the transverse and sigmoid sinuses to the internal jugular veins.\n- Sites in ISCVT: SSS 62%, transverse 41-45%, straight 18%, cortical veins 17%, jugular 12%; several sites are often involved.', src: ['bl-ranjan', 'bl-radiographics'] },
+    { title: 'Mechanism', body: 'Venous occlusion raises venous and capillary pressure, causing vasogenic and cytotoxic edema, venous infarction and hemorrhage by congestion. Sinus occlusion also impairs CSF absorption through the arachnoid granulations, raising intracranial pressure (headache, papilledema).', src: ['bl-ranjan', 'bl-eso2017'] },
+    { title: 'Risk factors', body: '- Female sex (about three times as often as men), oral contraceptives (54-71% of affected women), pregnancy and the puerperium.\n- Inherited and acquired thrombophilia, antiphospholipid syndrome, cancer, inflammatory disease (Behçet).\n- Local infection (otitis, mastoiditis; facial or sinus infection for the cavernous sinus); rarely after lumbar puncture.\n- Drugs: L-asparaginase, steroids; VITT after adenoviral-vector COVID-19 vaccines.', src: ['bl-ranjan', 'bl-s2k2024', 'bl-vitt'] },
+    { title: 'Clinical picture', body: '- Headache in 70-90%, often progressive over days.\n- Papilledema 30-60%; seizures 30-40% (acute symptomatic seizures 20-35% in recent series); focal deficits 30-50%.\n- Four patterns: isolated intracranial hypertension; focal deficits and seizures; encephalopathy (deep venous or extensive thrombosis); cavernous sinus syndrome (proptosis, chemosis, CN III, IV, VI palsies).\n- Deep venous thrombosis: drowsiness to coma with few focal signs.', src: ['bl-ranjan', 'bl-vellema'] },
+    { title: 'Imaging', body: '- MRI with MR venography is the reference standard; CT needs CT venography for a definitive diagnosis (AHA 2024: MRI/MRV or CT/CTV).\n- Non-contrast CT: cord sign (dense cortical vein), dense sinus, hemorrhage or edema outside an arterial territory, bilateral parasagittal or bilateral thalamic lesions.\n- Contrast CT: empty delta sign (enhancing sinus wall around a non-filling clot in the posterior SSS).\n- Pitfalls: hypoplastic transverse sinus, arachnoid granulations and flow artifacts mimic thrombus; a high SSS bifurcation can give a false empty delta.', src: ['bl-aha2024', 'bl-vellema', 'bl-radiographics'] },
+    { title: 'D-dimer', body: 'ESO 2017 suggests D-dimer before imaging when CVT is suspected, except in isolated headache or symptoms for more than a week, where false negatives are common. The 2024 German-speaking S2k guideline advises against using D-dimer to rule out CVT. A normal D-dimer should not stop venography when suspicion is real.', src: ['bl-eso2017', 'bl-s2k2024'], varies: true, updated: 'S2k 2024' },
+    { title: 'Acute anticoagulation', body: '- Therapeutic-dose heparin for adults with acute CVT, including those with intracerebral hemorrhage (ESO 2017, strong).\n- LMWH over unfractionated heparin (ESO weak; S2k 2024); UFH when surgery or endovascular treatment is likely or LMWH is contraindicated.\n- The hemorrhage is from venous congestion; restoring outflow is the treatment.', src: ['bl-eso2017', 'bl-s2k2024'] },
+    { title: 'Oral anticoagulation: warfarin or DOAC', body: '- After several days of heparin and clinical stabilization, switch to warfarin (INR 2-3) or a DOAC.\n- RE-SPECT CVT (dabigatran 150 mg twice daily vs warfarin after 5-15 days of heparin, 24 weeks): no recurrent VTE in either arm; major bleeding 1.7% vs 3.3%.\n- ACTION-CVT (845 patients, retrospective): similar recurrence (aHR 0.94), less major hemorrhage (aHR 0.35). DOAC-CVT (619, prospective): VTE or major bleeding at 6 months 3% vs 3%.\n- ESO 2017 advised against DOACs before these data; the S2k 2024 guideline prefers DOACs, except triple-positive antiphospholipid syndrome (use a VKA).', src: ['bl-respect', 'bl-actioncvt', 'bl-doaccvt', 'bl-eso2017', 'bl-s2k2024'], varies: true, updated: 'Updated 2024-2025' },
+    { title: 'Duration and recurrence', body: '- Anticoagulate for 3-12 months (ESO 2017, S2k 2024).\n- Recurrent thrombosis after CVT: 1-3% per year, more than twice as high with persisting risk factors; consider treatment beyond 12 months case by case (recurrent VTE, severe thrombophilia, ongoing trigger).\n- Routine thrombophilia screening does not improve outcome; S2k suggests targeted testing in the young, unprovoked or recurrent cases or with family history when the result would change treatment.', src: ['bl-eso2017', 'bl-s2k2024', 'bl-vellema'] },
+    { title: 'Deterioration: endovascular therapy', body: '- TO-ACT (severe CVT: altered mental status, coma, ICH or deep venous thrombosis): thrombectomy and/or local thrombolysis did not improve 12-month outcome (mRS 0-1 67% vs 68%); stopped for futility.\n- ESO 2017 makes no recommendation on thrombolysis or thrombectomy; the AHA 2024 algorithm and S2k 2024 keep endovascular treatment for patients who worsen despite anticoagulation, in experienced centers.', src: ['bl-toact', 'bl-eso2017', 'bl-aha2024', 'bl-s2k2024'] },
+    { title: 'Decompressive surgery', body: 'For acute CVT with parenchymal lesions (edema or hemorrhage) and impending herniation, decompressive surgery prevents death (ESO 2017, strong; S2k 2024). In case series: death 18.5%, complete recovery 30.7%.', src: ['bl-eso2017', 'bl-s2k2024'] },
+    { title: 'Seizures', body: '- Acute symptomatic seizures in 20-35% of patients.\n- ESO 2017: antiseizure medication for patients with supratentorial lesions who have seizures, to prevent early recurrence; no recommendation for primary prophylaxis.\n- Late seizures (>7 days) affect about 1 in 10; the DIAS3 score estimates the risk of post-CVT epilepsy.', src: ['bl-eso2017', 'bl-vellema'] },
+    { title: 'What not to give', body: '- Steroids: no (except for underlying Behçet or other inflammatory disease) (ESO 2017).\n- Acetazolamide: not recommended to prevent death or dependence (ESO 2017).\n- Platelet transfusion and heparin in VITT: avoid (ASH).', src: ['bl-eso2017', 'bl-vitt'] },
+    { title: 'VITT', body: '- Suspect when thrombosis (often CVT) follows an adenoviral-vector COVID-19 vaccine by 4-42 days with platelets <150 × 10⁹/L, a positive PF4 ELISA and D-dimer >4000 FEU.\n- Give IVIG 1 g/kg daily for 2 days and a non-heparin anticoagulant (argatroban, bivalirudin, fondaparinux, DOAC); avoid heparin and platelet transfusion.', src: ['bl-vitt', 'bl-s2k2024'] },
+    { title: 'Pregnancy and contraception', body: '- Acute CVT in pregnancy: LMWH (ESO 2017).\n- After CVT linked to combined hormonal contraception or pregnancy, avoid estrogen-progestin contraception once anticoagulation ends.\n- Future pregnancy is possible: give prophylactic LMWH during pregnancy and for at least 6 weeks postpartum. Pregnancy-related CVT after a prior CVT: about 10 per 1000 deliveries.', src: ['bl-eso2017', 'bl-s2k2024', 'bl-vellema'] },
+    { title: 'Prognosis', body: '- Early mortality about 3%; under 5% in Western series, with about 80% complete recovery (ESO 2017).\n- Death or dependence in 10-15% despite treatment (AHA 2024).', src: ['bl-vellema', 'bl-eso2017', 'bl-aha2024'] },
+    { title: 'Children and neonates (CSVT)', body: '- Triggers: neonates with perinatal illness and dehydration; children with otitis or mastoiditis, dehydration, nephrotic syndrome, iron-deficiency anemia, L-asparaginase.\n- Neonates without significant ICH: UFH or LMWH, then LMWH for 6 weeks to 3 months in total; with significant ICH, anticoagulate or re-image at 5-7 days and anticoagulate if the clot extends (ACCP 2012, 2C).\n- Children: anticoagulate with or without venous-congestion hemorrhage and rather than thrombolysis (ASH/ISTH 2025, conditional); rivaroxaban or dabigatran are suggested options for pediatric VTE; at least 3 months, 3 more if occlusion or symptoms persist (ACCP 2012).', src: ['bl-accp2012', 'bl-ash2025', 'bl-ash2018', 'bl-s2k2024'], updated: 'ASH/ISTH 2025' },
+  ],
+  traps: [
+    'Reading a normal non-contrast CT as excluding CVT: order CT or MR venography.',
+    'Withholding heparin because the scan shows a hemorrhagic venous infarct: anticoagulate anyway.',
+    'Calling a hypoplastic transverse sinus or a large arachnoid granulation a thrombus.',
+    'Missing deep venous thrombosis in a drowsy young patient with bilateral thalamic edema, which can look like a top-of-basilar or toxic picture.',
+    'Giving heparin or platelets to a patient with CVT and thrombocytopenia after an adenoviral-vector vaccine (VITT).',
+    'Sending a deteriorating patient for thrombectomy before checking for herniation: impending herniation needs decompressive craniectomy.',
+    'Restarting a combined oral contraceptive after hormone-related CVT.',
+    'Treating otogenic CVT in a child with antibiotics alone: anticoagulation is part of the treatment.',
+  ],
+};
+
+const T3 = 'cvt';
+const qCvt: Question[] = [
+  { id: 'cvt-1', topic: T3, stem: 'A 28-year-old woman taking a combined oral contraceptive has had a worsening headache for 5 days and a focal seizure today. Fundi show papilledema. CT shows a 15-mL left parietal hemorrhage; CT venography shows a filling defect in the superior sagittal sinus. What is the best next step?', choices: ['Therapeutic LMWH now despite the hemorrhage', 'Withhold anticoagulation until the hemorrhage resolves in 2 weeks', 'Endovascular thrombectomy as first-line therapy', 'IV alteplase 0.9 mg/kg', 'Dexamethasone 10 mg IV for the edema'], answer: 0, why: 'ESO 2017 strongly recommends therapeutic heparin for acute CVT even with intracerebral hemorrhage, because the bleed comes from venous congestion; LMWH is preferred over UFH. Waiting lets the thrombus extend. TO-ACT found no benefit of endovascular therapy, systemic thrombolysis is not a CVT treatment, and steroids are not recommended.', src: ['bl-eso2017', 'bl-s2k2024', 'bl-toact'] },
+  { id: 'cvt-2', topic: T3, stem: 'A contrast-enhanced head CT in a 31-year-old postpartum woman with headache shows a triangle of enhancement surrounding a non-enhancing center in the posterior superior sagittal sinus. What is this sign called?', choices: ['Cord sign', 'Hyperdense MCA sign', 'Spot sign', 'Empty delta sign', 'Swirl sign'], answer: 3, why: 'The empty delta sign is the enhancing dural wall around a non-filling clot in the SSS on contrast CT. The cord sign is a dense thrombosed cortical vein on non-contrast CT; the spot sign and swirl sign describe active bleeding inside a hematoma; the dense MCA sign is an arterial clot.', src: ['bl-radiographics', 'bl-ranjan'] },
+  { id: 'cvt-3', topic: T3, stem: 'A 19-year-old woman on an oral contraceptive becomes drowsy over 2 days with headache. Non-contrast CT shows a dense straight sinus and bilateral thalamic hypodensity; MRI shows thalamic swelling without an arterial diffusion pattern. Which veins are thrombosed?', choices: ['Superior sagittal sinus and cortical veins of Trolard', 'Right transverse sinus and vein of Labbé', 'Left cavernous sinus', 'None: this is a top-of-basilar arterial infarct', 'Internal cerebral veins and straight sinus'], answer: 4, why: 'The deep venous system (internal cerebral veins, vein of Galen, straight sinus) drains both thalami, so its thrombosis gives bilateral thalamic edema with drowsiness and few focal signs. A dense straight sinus confirms it. Top-of-basilar infarction can also hit both thalami but follows an arterial pattern; SSS and Labbé thrombosis give cortical or temporal lesions, and cavernous thrombosis gives orbital signs.', src: ['bl-ranjan', 'bl-radiographics'] },
+  { id: 'cvt-4', topic: T3, stem: 'A 32-year-old woman had transverse sinus thrombosis while taking a combined oral contraceptive, which she has stopped. She is well after 10 days of LMWH and starts an oral anticoagulant. How long should she be treated?', choices: ['3 to 12 months, then stop if no further risk factor', 'Lifelong, because CVT recurs in about 1 in 3', '6 weeks, as for provoked low-risk pediatric VTE', 'Only while in hospital on heparin', 'Until MRV shows complete recanalization, however long'], answer: 0, why: 'ESO 2017 and the 2024 S2k guideline advise 3-12 months of oral anticoagulation, longer only with persisting risk factors. Recurrence is 1-3% per year, not 1 in 3. The 6-week course comes from pediatric provoked VTE, and anticoagulation is not tied to full recanalization.', src: ['bl-eso2017', 'bl-s2k2024', 'bl-vellema'] },
+  { id: 'cvt-5', topic: T3, stem: 'A 40-year-old man with CVT has stabilized on LMWH. He asks whether a DOAC is as good as warfarin. Which statement is best supported?', choices: ['DOACs are contraindicated; use warfarin only', 'Superior recanalization rates to warfarin in RE-SPECT CVT', 'A DOAC must replace heparin from day 1', 'As effective as warfarin, with less major bleeding', 'A DOAC is preferred in triple-positive antiphospholipid syndrome'], answer: 3, why: 'RE-SPECT CVT (dabigatran after 5-15 days of heparin) had no recurrent VTE in either arm and less major bleeding; ACTION-CVT found similar recurrence with less major hemorrhage; DOAC-CVT found 3% vs 3% events. Recanalization was 60% vs 67%, not better. DOACs follow, not replace, initial heparin, and a VKA is preferred in triple-positive APS.', src: ['bl-respect', 'bl-actioncvt', 'bl-doaccvt', 'bl-s2k2024'] },
+  { id: 'cvt-6', topic: T3, stem: 'A 35-year-old with left transverse sinus thrombosis and a 60-mL temporal hemorrhagic venous infarct worsens on therapeutic LMWH: GCS falls from 13 to 8 and the left pupil dilates. CT shows 9 mm midline shift. What is the best next step?', choices: ['Stop anticoagulation and give protamine', 'Endovascular thrombectomy alone', 'Acetazolamide and serial lumbar punctures', 'IV dexamethasone 10 mg every 6 h', 'Decompressive hemicraniectomy'], answer: 4, why: 'Impending transtentorial herniation from a large venous infarct calls for decompressive surgery to prevent death (ESO 2017, strong); in series 18.5% died and 30.7% recovered fully. Thrombectomy does not relieve mass effect and showed no benefit in TO-ACT. LP is dangerous with a mass lesion, steroids are not recommended, and stopping anticoagulation is not the answer.', src: ['bl-eso2017', 'bl-toact'] },
+  { id: 'cvt-7', topic: T3, stem: 'A 38-year-old woman develops headache 10 days after an adenoviral-vector COVID-19 vaccine. MRV shows SSS thrombosis. Platelets 45 × 10⁹/L, D-dimer 9000 FEU, PF4 ELISA positive. Best initial treatment?', choices: ['UFH infusion with aPTT target 60-80 s', 'IVIG 1 g/kg daily for 2 days and argatroban', 'Platelet transfusion to keep the count above 100 × 10⁹/L', 'Enoxaparin 1 mg/kg twice daily', 'Warfarin with INR target 2-3'], answer: 1, why: 'This is VITT: give IVIG 1 g/kg daily for 2 days and a non-heparin anticoagulant such as argatroban (ASH). Heparin and LMWH are avoided because the antibody targets PF4, platelet transfusion can fuel thrombosis, and warfarin alone is unsuitable in the acute thrombocytopenic phase.', src: ['bl-vitt'] },
+  { id: 'cvt-8', topic: T3, stem: 'A 6-year-old boy with 10 days of right otitis media now has fever, headache, vomiting and a right sixth nerve palsy. Fundi show papilledema. MRV: right transverse-sigmoid sinus thrombosis with mastoid opacification; no hemorrhage. Best management?', choices: ['Antibiotics, ENT drainage as needed, and anticoagulation', 'Antibiotics alone; anticoagulation is contraindicated in children', 'Catheter-directed thrombolysis', 'Aspirin 5 mg/kg daily', 'Observation with repeat MRV in 3 months'], answer: 0, why: 'Pediatric CSVT is anticoagulated (ASH/ISTH 2025 suggests anticoagulation over none, and anticoagulation alone rather than thrombolysis); the infection is treated as well. Anticoagulation is not contraindicated in children; at least 3 months is advised (ACCP 2012). Aspirin and observation leave the thrombus untreated.', src: ['bl-ash2025', 'bl-accp2012', 'bl-ash2018'] },
+  { id: 'cvt-9', topic: T3, stem: 'A term neonate has seizures on day 3. MRI and MRV show superior sagittal sinus thrombosis without significant intracranial hemorrhage. What does the ACCP 2012 guideline suggest?', choices: ['No treatment, because neonatal CSVT nearly always recanalizes', 'Aspirin 1-5 mg/kg/day', 'Thrombolysis with alteplase', 'UFH or LMWH, then LMWH for 6 weeks to 3 months', 'Warfarin for 12 months'], answer: 3, why: 'For neonatal CSVT without significant ICH, ACCP 2012 suggests UFH or LMWH initially, then LMWH, for a total of 6 weeks to 3 months (2C). With significant hemorrhage it suggests anticoagulation or repeat imaging at 5-7 days. Untreated neonatal thrombi can propagate; aspirin, thrombolysis and a year of warfarin are not suggested.', src: ['bl-accp2012', 'bl-ash2025'] },
+  { id: 'cvt-10', topic: T3, stem: 'A 30-year-old completed 6 months of anticoagulation for CVT that began while on a combined oral contraceptive. She now plans a pregnancy. What do you advise?', choices: ['Future pregnancy is contraindicated after any CVT', 'Resume her combined oral contraceptive until conception', 'Aspirin alone in the third trimester', 'Warfarin throughout pregnancy and the puerperium', 'LMWH prophylaxis in pregnancy and 6 weeks postpartum'], answer: 4, why: 'Pregnancy is not forbidden, but risk is higher (about 10 per 1000 deliveries after prior CVT), so prophylactic LMWH during pregnancy and for at least 6 weeks postpartum is advised (S2k 2024; ESO 2017). Estrogen-progestin contraception should not be restarted, warfarin is teratogenic, and aspirin alone is not the recommended prophylaxis.', src: ['bl-s2k2024', 'bl-eso2017', 'bl-vellema'] },
+];
+const fcCvt: Flashcard[] = [
+  { id: 'fc-cvt-1', topic: T3, front: 'CVT: share of strokes and typical patient', back: '0.5-3% of strokes; young adults, women of reproductive age, estrogen, pregnancy/puerperium, prothrombotic states.' },
+  { id: 'fc-cvt-2', topic: T3, front: 'Most often thrombosed sinus', back: 'Superior sagittal sinus (62%), then transverse (41-45%), straight (18%), cortical veins (17%).' },
+  { id: 'fc-cvt-3', topic: T3, front: 'Bilateral thalamic edema in a drowsy young woman', back: 'Deep venous thrombosis: internal cerebral veins, vein of Galen, straight sinus.' },
+  { id: 'fc-cvt-4', topic: T3, front: 'Vein of Labbé thrombosis', back: 'Temporal lobe hemorrhagic venous infarct (aphasia if dominant); with transverse sinus thrombosis.' },
+  { id: 'fc-cvt-5', topic: T3, front: 'Cord sign vs empty delta sign', back: 'Cord: dense thrombosed cortical vein on non-contrast CT. Empty delta: enhancing SSS wall around a non-filling clot on contrast CT.' },
+  { id: 'fc-cvt-6', topic: T3, front: 'Reference imaging for CVT', back: 'MRI with MR venography; or CT with CT venography (plain CT is not enough).' },
+  { id: 'fc-cvt-7', topic: T3, front: 'Acute treatment of CVT with hemorrhage', back: 'Therapeutic heparin anyway (ESO 2017, strong); LMWH preferred over UFH.' },
+  { id: 'fc-cvt-8', topic: T3, front: 'Oral anticoagulant after the acute phase', back: 'Warfarin (INR 2-3) or a DOAC (RE-SPECT CVT, ACTION-CVT, DOAC-CVT); VKA in triple-positive APS.' },
+  { id: 'fc-cvt-9', topic: T3, front: 'Duration of anticoagulation in adult CVT', back: '3-12 months; longer only with recurrent VTE or persisting risk factors (recurrence 1-3% per year).' },
+  { id: 'fc-cvt-10', topic: T3, front: 'TO-ACT result', back: 'Endovascular treatment in severe CVT: mRS 0-1 at 12 months 67% vs 68%; no benefit, stopped for futility.' },
+  { id: 'fc-cvt-11', topic: T3, front: 'CVT with impending herniation', back: 'Decompressive craniectomy (ESO 2017, strong): death 18.5%, full recovery 30.7% in series.' },
+  { id: 'fc-cvt-12', topic: T3, front: 'VITT treatment', back: 'IVIG 1 g/kg daily × 2 days; non-heparin anticoagulant; no heparin, no platelet transfusion.' },
+  { id: 'fc-cvt-13', topic: T3, front: 'Neonatal CSVT without significant ICH (ACCP 2012)', back: 'UFH or LMWH, then LMWH, for 6 weeks to 3 months in total.' },
+  { id: 'fc-cvt-14', topic: T3, front: 'Future pregnancy after CVT', back: 'Allowed; prophylactic LMWH in pregnancy and ≥6 weeks postpartum; no estrogen-progestin contraception.' },
+];
+const caseCvt: CaseFile[] = [
+  {
+    id: 'case-cvt-1', topic: T3, title: 'Headache two weeks after delivery', setting: 'Emergency department',
+    steps: [
+      { prompt: 'A 29-year-old woman, 2 weeks after a cesarean delivery, has 4 days of worsening headache and a right-arm focal seizure. GCS 15, mild right hand weakness. Non-contrast CT: small left frontal juxtacortical hemorrhage with edema.', data: [{ label: 'Postpartum', value: 'day 14' }, { label: 'CT', value: 'juxtacortical hemorrhage', flag: 'high' }], choices: [
+        { text: 'Call it a hypertensive hemorrhage and discharge on analgesia', feedback: 'A juxtacortical bleed with edema in a postpartum woman is CVT until venography says otherwise.' },
+        { text: 'CT or MR venography now', correct: true, feedback: 'Postpartum state, headache, seizure and a hemorrhage outside an arterial pattern point to CVT; plain CT cannot exclude it.' },
+        { text: 'Lumbar puncture for xanthochromia first', feedback: 'LP adds nothing here and a mass lesion makes it risky; image the veins.' },
+      ] },
+      { prompt: 'CTV: non-filling of the posterior SSS with an empty delta sign and a thrombosed left frontal cortical vein.', data: [{ label: 'SSS', value: 'occluded', flag: 'high' }], choices: [
+        { text: 'Withhold anticoagulation because of the hemorrhage', feedback: 'ESO 2017 recommends therapeutic heparin even with hemorrhage.' },
+        { text: 'Therapeutic LMWH now', correct: true, feedback: 'Right: LMWH preferred over UFH; the hemorrhage is congestive.' },
+        { text: 'Prophylactic-dose enoxaparin 40 mg daily until the bleed resolves', feedback: 'CVT needs therapeutic dosing, not prophylaxis.' },
+      ] },
+      { prompt: 'She had one seizure. Antiseizure medication?', choices: [
+        { text: 'Start an antiseizure drug: supratentorial lesion with a seizure', correct: true, feedback: 'ESO 2017 suggests ASM for patients with supratentorial lesions and seizures to prevent early recurrence.' },
+        { text: 'No treatment until a second seizure, as for unprovoked epilepsy', feedback: 'This is an acute symptomatic seizure with a lesion and a high early recurrence risk.' },
+        { text: 'Lifelong antiseizure drug from now', feedback: 'Late epilepsy affects about 1 in 10; decide duration later (DIAS3 can help).' },
+      ] },
+      { prompt: 'Day 9: stable, breastfeeding. Oral anticoagulant plan?', choices: [
+        { text: 'Dabigatran for 3-12 months while breastfeeding', feedback: 'DOACs are reasonable after stabilization in general, but not used during breastfeeding; DOAC-CVT excluded lactating women.' },
+        { text: 'Warfarin (INR 2-3) or continued LMWH for 3-12 months', correct: true, feedback: 'Both are compatible with breastfeeding; duration 3-12 months for a transient trigger.' },
+        { text: 'Stop anticoagulation when she leaves hospital', feedback: 'Too short; the guidelines give 3-12 months.' },
+      ] },
+      { prompt: 'At follow-up she asks about contraception and another pregnancy.', choices: [
+        { text: 'Non-estrogen contraception; LMWH prophylaxis in any future pregnancy and 6 weeks postpartum', correct: true, feedback: 'Avoid estrogen-progestin contraception; prophylactic LMWH covers future pregnancy and puerperium.' },
+        { text: 'A combined oral contraceptive is fine once anticoagulation is stopped and the sinus is recanalized', feedback: 'Estrogen raises recurrence risk after hormone- or pregnancy-related CVT.' },
+        { text: 'Advise against any future pregnancy', feedback: 'Pregnancy is possible with LMWH prophylaxis.' },
+      ] },
+    ],
+    takeaway: 'Postpartum headache with a seizure and a juxtacortical bleed means venography; anticoagulate therapeutically despite the bleed, treat the seizure, and plan 3-12 months of breastfeeding-compatible anticoagulation and estrogen-free contraception.',
+    src: ['bl-eso2017', 'bl-s2k2024', 'bl-doaccvt', 'bl-vellema', 'bl-radiographics'],
+  },
+  {
+    id: 'case-cvt-2', topic: T3, title: 'Earache, then double vision', setting: 'Pediatric emergency department',
+    steps: [
+      { prompt: 'A 7-year-old girl with 8 days of left otitis media on oral antibiotics has fever, headache, vomiting and horizontal diplopia. Left sixth nerve palsy and bilateral papilledema; otherwise alert.', data: [{ label: 'Temperature', value: '38.9 °C', flag: 'high' }, { label: 'Fundi', value: 'papilledema', flag: 'high' }], choices: [
+        { text: 'Migraine with aura; treat and observe', feedback: 'Fever, papilledema and a sixth nerve palsy after otitis are red flags.' },
+        { text: 'MRI brain with MR venography', correct: true, feedback: 'Otogenic CSVT (and abscess or meningitis) must be sought; MRV shows the sinuses.' },
+        { text: 'Lumbar puncture first to exclude meningitis', feedback: 'With papilledema and a possible mass or venous occlusion, image before LP.' },
+      ] },
+      { prompt: 'MRV: left transverse and sigmoid sinus thrombosis extending to the jugular bulb; mastoid opacification. No hemorrhage.', data: [{ label: 'Sinuses', value: 'L transverse-sigmoid', flag: 'high' }], choices: [
+        { text: 'IV antibiotics, ENT drainage as needed, and anticoagulation', correct: true, feedback: 'Treat the infection and anticoagulate (ASH/ISTH 2025: anticoagulation rather than none).' },
+        { text: 'IV antibiotics only, since anticoagulation is too risky in children', feedback: 'Anticoagulation is suggested in pediatric CSVT and is generally safe.' },
+        { text: 'Catheter-directed thrombolysis of the sinus', feedback: 'ASH/ISTH 2025 suggests anticoagulation alone rather than thrombolysis.' },
+      ] },
+      { prompt: 'She is stable on LMWH. Her vision blurs; acuity is falling. What else does she need?', choices: [
+        { text: 'Ophthalmology follow-up; treat raised pressure to protect vision', correct: true, feedback: 'Intracranial hypertension from CSVT threatens vision; serial visual assessment guides pressure-lowering treatment.' },
+        { text: 'Nothing more: papilledema in CSVT always resolves on its own with time', feedback: 'Papilledema can cause permanent visual loss and needs monitoring.' },
+        { text: 'Dexamethasone for the papilledema', feedback: 'Steroids are not recommended in CVT unless an inflammatory disease is the cause.' },
+      ] },
+      { prompt: 'How long should she be anticoagulated?', choices: [
+        { text: 'At least 3 months; 3 more if occlusion or symptoms persist', correct: true, feedback: 'ACCP 2012: minimum 3 months, a further 3 months if the sinus remains occluded or symptoms persist.' },
+        { text: 'Lifelong, because of the risk of recurrence in later life', feedback: 'Not for a provoked, infection-related thrombosis.' },
+        { text: '10 days, until the antibiotics finish', feedback: 'Too short to protect against propagation and recurrence.' },
+      ] },
+    ],
+    takeaway: 'In a child with otitis, fever, papilledema and a sixth nerve palsy, image the sinuses; treat the infection, anticoagulate (not thrombolyse) for at least 3 months, and protect vision.',
+    src: ['bl-ash2025', 'bl-accp2012', 'bl-eso2017', 'bl-ranjan'],
+  },
+];
+
+export const DOMAIN: Domain = {
+  sources,
+  topics: [ich, sah, cvt],
+  questions: [...qIch, ...qSah, ...qCvt],
+  flashcards: [...fcIch, ...fcSah, ...fcCvt],
+  cases: [...caseIch, ...caseSah, ...caseCvt],
+  notConfirmed: [
+    'The 2026 AHA/ASA spontaneous ICH guideline (Ziai, Sheth; doi 10.1161/STR.0000000000000541) full text was refused at ahajournals.org; its recommendations come from the PubMed record, the AHA Top Take-Home Messages PDFs, the AHA news release, HCPLive and TCTMD. Levels of evidence were read only where those summaries gave them.',
+    'Andexanet alfa: ANNEXA-I results come from the abstract; the US market withdrawal comes from the FDA safety communication of December 2025. Availability outside the US was not checked.',
+    'FUNC score item weights were not read (abstract only); only the range 0-11 and the outcome extremes are shown.',
+    'Hunt-Hess and WFNS definitions come from a secondary table (Crit Care Med 2009), not the original 1968 and 1988 papers.',
+    'Original Fisher grades come from a secondary summary (LITFL); modified Fisher vasospasm rates per grade beyond the odds ratios were not confirmed.',
+    'PHASES points and 5-year risks come from secondary reproductions of the Greving 2014 table.',
+    'TCD velocity bands and Lindegaard thresholds come from secondary review tables; there is no single primary guideline source.',
+    'The AHA 2023 aSAH guideline sections 8.2-8.5 were not fully readable; SBP below 160 mmHg before aneurysm securing is a common summary value, not an AHA recommendation.',
+    'The 2024 AHA CVT scientific statement was read as abstract only; its algorithm is described from secondary sources.',
+    'The CVT mechanism summary and venous infarct territories by sinus (vein of Labbé to temporal lobe, deep veins to bilateral thalami, SSS to parasagittal cortex) are standard neuroanatomy confirmed only in part (RadioGraphics captions, Ranjan review).',
+    'Pediatric CSVT triggers (dehydration, nephrotic syndrome, iron-deficiency anemia) and ENT drainage for otogenic CSVT were not confirmed in a primary source here; L-asparaginase and steroid exposure were confirmed in the S2k text.',
+    'Avoiding DOACs during breastfeeding (case-cvt-1) follows product labeling and the DOAC-CVT exclusion of lactating women; the drug labels were not re-read in this session.',
+    'Vision monitoring and pressure-lowering for CSVT papilledema (case-cvt-2) were not checked against a specific guideline recommendation.',
+  ],
+};
+

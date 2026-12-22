@@ -221,7 +221,7 @@ export function levodopaLevel(t: number, o: LdOpts) {
 /** Therapeutic window by disease stage (1 = early, 5 = advanced): OFF threshold rises, dyskinesia threshold falls. */
 export function windowFor(stage: number, maob: boolean) {
   const s = clamp(stage, 1, 5);
-  const off = 0.25 + 0.14 * (s - 1) - (maob ? 0.06 : 0);
+  const off = 0.08 + 0.18 * (s - 1) - (maob ? 0.06 : 0);
   const dysk = 3.2 - 0.5 * (s - 1);
   return { offT: Math.max(0.05, off), dyskT: Math.max(off + 0.15, dysk) };
 }

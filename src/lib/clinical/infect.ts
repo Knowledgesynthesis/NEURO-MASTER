@@ -264,11 +264,12 @@ export function prophylaxis(drug: ProphDrug, ageYears: number, kg: number, ageMo
 
 /* ───────────── Acyclovir (FDA label + IDSA 2008) */
 export type AcyAge = 'neo' | 'child' | 'adult';
-export function acyclovir(age: AcyAge, kg: number, crcl: number, ibwKg?: number) {
+/** childMgkg: 20 = FDA label for 3 months to <12 years; 10 = IDSA 2008 (children and adults). */
+export function acyclovir(age: AcyAge, kg: number, crcl: number, ibwKg?: number, childMgkg: 10 | 20 = 20) {
   const w = clamp(kg, 0.5, 250);
   const useIbw = age === 'adult' && !!ibwKg && ibwKg > 0 && ibwKg < w;
   const dosingWt = useIbw ? clamp(ibwKg as number, 0.5, 250) : w;
-  const mgkg = age === 'adult' ? 10 : 20;
+  const mgkg = age === 'adult' ? 10 : age === 'neo' ? 20 : childMgkg;
   const full = r1(mgkg * dosingWt);
   let interval = 8, pct = 100;
   if (age === 'adult') {
@@ -280,7 +281,9 @@ export function acyclovir(age: AcyAge, kg: number, crcl: number, ibwKg?: number)
   }
   const perDose = r1((full * pct) / 100);
   const duration = age === 'neo' ? '21 days (IDSA; label says 10 days)' : '14-21 days (IDSA; label says 10 days)';
-  return { mgkg, dosingWt: r1(dosingWt), useIbw, perDose, interval, pct, daily: r1(perDose * (24 / interval)), duration };
+  /* Label maximum: 20 mg/kg q8h for any patient. */
+  const maxPerDose = r1(20 * dosingWt);
+  return { maxPerDose, mgkg, dosingWt: r1(dosingWt), useIbw, perDose, interval, pct, daily: r1(perDose * (24 / interval)), duration };
 }
 
 /* ───────────── Encephalitis criteria engines */
@@ -304,6 +307,31 @@ export function nmdar(groups: number, lab: boolean, teratoma: boolean, glun1Csf:
 export function possibleAE(subacute: boolean, supportCount: number, excluded: boolean) {
   return subacute && clamp(supportCount, 0, 4) >= 1 && excluded;
 }
+
+/** NEOS (Balu 2019): 1 point each; poor 1-year status 3% (0-1) to 69% (4-5). */
+export const NEOS_ITEMS = ['ICU admission', 'Treatment delay >4 weeks', 'No clinical improvement within 4 weeks', 'Abnormal MRI', 'CSF WBC >20/µL'] as const;
+export function neos(items: boolean[]) {
+  const score = clamp(items.filter(Boolean).length, 0, 5);
+  const band = score <= 1 ? 'low' : score >= 4 ? 'high' : 'mid';
+  return { score, band };
+}
+
+/* ───────────── Antibody atlas (Graus 2016 Table 1; Canadian consensus 2024; Graus 2021) */
+export type Site = 'surface' | 'intracellular';
+export interface Antibody { id: string; name: string; site: Site; syndrome: string; clue: string; tumor: string; cancerPct: string; response: string }
+export const ANTIBODIES: Antibody[] = [
+  { id: 'nmdar', name: 'NMDAR (GluN1)', site: 'surface', syndrome: 'Anti-NMDAR encephalitis', clue: 'Psychiatric onset, then speech loss, seizures, orofacial dyskinesia, falling consciousness, autonomic instability, central hypoventilation; young children start with movements or seizures; can follow HSV encephalitis', tumor: 'Ovarian teratoma', cancerPct: '0-5% under 12 y; ~58% of women >18 y; ~23% over 45 y (carcinomas)', response: 'Good: 53% improve within 4 weeks of first line; 81% mRS 0-2 at 24 months' },
+  { id: 'lgi1', name: 'LGI1', site: 'surface', syndrome: 'Limbic encephalitis', clue: 'Faciobrachial dystonic seizures, often before memory loss; hyponatremia in about 65%; CSF often bland', tumor: 'Thymoma', cancerPct: '5-10%', response: 'Good: about 80% respond; relapses in about a third' },
+  { id: 'caspr2', name: 'CASPR2', site: 'surface', syndrome: 'Morvan syndrome or limbic encephalitis', clue: 'Neuromyotonia, insomnia, dysautonomia, neuropathic pain with encephalopathy', tumor: 'Thymoma (with Morvan)', cancerPct: '20-50%', response: 'Cell-surface target: usually immunotherapy-responsive' },
+  { id: 'gabab', name: 'GABA-B receptor', site: 'surface', syndrome: 'Limbic encephalitis', clue: 'Prominent, often refractory seizures in an older smoker', tumor: 'Small-cell lung carcinoma', cancerPct: '50%', response: 'Cell-surface target, but outcome follows the tumor' },
+  { id: 'ampar', name: 'AMPA receptor', site: 'surface', syndrome: 'Limbic encephalitis', clue: 'Limbic encephalitis, sometimes psychiatric presentation', tumor: 'Thymoma, small-cell lung carcinoma', cancerPct: '65%', response: 'Cell-surface target: usually immunotherapy-responsive; treat the tumor' },
+  { id: 'gabaa', name: 'GABA-A receptor', site: 'surface', syndrome: 'Encephalitis', clue: 'Refractory seizures or status with multifocal cortical-subcortical MRI lesions', tumor: 'Thymoma', cancerPct: '<5%', response: 'Cell-surface target: usually immunotherapy-responsive' },
+  { id: 'dppx', name: 'DPPX', site: 'surface', syndrome: 'Encephalitis', clue: 'Diarrhea and weight loss, then confusion, tremor, hyperekplexia', tumor: 'Lymphoma', cancerPct: '<10%', response: 'Cell-surface target: usually immunotherapy-responsive' },
+  { id: 'mog', name: 'MOG', site: 'surface', syndrome: 'ADEM (mostly children)', clue: 'Encephalopathy with large, poorly demarcated white-matter lesions after an infection; transient in almost 50% of children with ADEM', tumor: 'None', cancerPct: '0%', response: 'Usually steroid-responsive (ADEM)' },
+  { id: 'gad65', name: 'GAD65', site: 'intracellular', syndrome: 'Limbic encephalitis (also stiff-person, cerebellar ataxia)', clue: 'Temporal lobe epilepsy with high-titer antibodies, type 1 diabetes, other autoimmunity', tumor: 'Thymoma, small-cell lung carcinoma', cancerPct: '25%', response: 'Intracellular target: less responsive to immunotherapy' },
+  { id: 'hu', name: 'Hu (ANNA-1)', site: 'intracellular', syndrome: 'Limbic encephalitis, encephalomyelitis, sensory neuronopathy', clue: 'Older smoker, subacute multifocal deficits, sensory ataxia', tumor: 'Small-cell lung carcinoma', cancerPct: '>95%', response: 'Intracellular target: much less responsive; treat the tumor (cyclophosphamide preferred second line)' },
+  { id: 'ma2', name: 'Ma2', site: 'intracellular', syndrome: 'Limbic, diencephalic or brainstem encephalitis', clue: 'Young man with hypersomnia, vertical gaze palsy, limbic signs', tumor: 'Testicular germ-cell tumor', cancerPct: '>95%', response: 'Intracellular target: much less responsive; treat the tumor' },
+];
 
 /* ───────────── Self-tests (hand-worked) */
 const bactPreset: CsfInput = { op: 35, wbc: 2400, pmnPct: 90, rbc: 0, protein: 250, csfGlu: 20, serumGlu: 110, gram: 'gpc', age: 'older' };
@@ -332,6 +360,11 @@ export const TESTS: SelfTest[] = [
   ['Anti-NMDAR 3 groups + teratoma = probable (1)', nmdar(3, false, true, false, true), 1, 0],
   ['IEC major + 2 minor = possible (1)', iec(true, 2), 1, 0],
   ['IEC major + 3 minor = probable (2)', iec(true, 3), 2, 0],
+  ['Acyclovir child 20 kg, IDSA 10 mg/kg = 200 mg', acyclovir('child', 20, 0, undefined, 10).perDose, 200, 0.01],
+  ['NEOS 3 of 5 items = 3', neos([true, false, true, false, true]).score, 3, 0],
+  ['Possible AE: subacute + 1 support + excluded = true', possibleAE(true, 1, true) ? 1 : 0, 1, 0],
+  ['Possible AE fails without exclusion of alternatives', possibleAE(true, 3, false) ? 1 : 0, 0, 0],
+  ['Antibody atlas holds 11 entries', ANTIBODIES.length, 11, 0],
   ['CSF bacterial preset ranks bacterial first', interpretCsf(bactPreset).best === 'bacterial' ? 1 : 0, 1, 0],
   ['CSF viral preset ranks viral first', interpretCsf(viralPreset).best === 'viral' ? 1 : 0, 1, 0],
 ];
