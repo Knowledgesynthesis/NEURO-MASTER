@@ -49,6 +49,9 @@ const sources: Source[] = [
   { id: 'sz-fos-label', label: 'Cerebyx (fosphenytoin) prescribing information, 2022 (FDA)', year: 2022, url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/020450s046lbl.pdf' },
   { id: 'sz-dvla', label: 'DVLA (UK): Neurological disorders: assessing fitness to drive, epilepsy and seizures', year: 2026, url: 'https://www.gov.uk/guidance/neurological-disorders-assessing-fitness-to-drive', note: 'living guidance, read December 2026' },
   { id: 'sz-epigraph-driving', label: 'ILAE Epigraph 2024;26(1): Behind the wheel: navigating driving with epilepsy', year: 2024, url: 'https://www.ilae.org/journals/epigraph/epigraph-vol-26-issue-1-winter-2024/behind-the-wheel-navigating-driving-with-epilepsy' },
+  { id: 'sz-cenobamate-label', label: 'Xcopri (cenobamate) prescribing information, revised 8/2025 (FDA)', year: 2025, url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/212839s013lbl.pdf' },
+  { id: 'sz-fenfluramine-label', label: 'Fintepla (fenfluramine) prescribing information, revised 10/2025 (UCB)', year: 2025, url: 'https://ucb-usa.com/FINTEPLA-prescribing-information.pdf' },
+  { id: 'sz-cbd-label', label: 'Epidiolex (cannabidiol) prescribing information, revised 05/2026 (FDA)', year: 2026, url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/210365s024s029s030lbl.pdf' },
   { id: 'sz-azetukalner', label: 'NeurologyLive: FDA accepts azetukalner NDA for focal seizures, sets 2027 date (1 December 2026)', year: 2026, url: 'https://www.neurologylive.com/view/fda-accepts-azetukalner-nda-for-focal-seizures-sets-2027-date', note: 'news report' },
 ];
 
@@ -180,7 +183,8 @@ const topics: Topic[] = [
       { title: 'Drug-resistant epilepsy and surgery', body: 'ILAE 2010: failure of adequate trials of two tolerated, appropriately chosen and used ASM schedules (alone or combined) to achieve sustained seizure freedom. A trial stopped for side effects, at too low a dose, or of the wrong drug is uninformative. Refer for presurgical evaluation: in temporal lobe epilepsy, 58% of surgical patients versus 8% on medical therapy were free of seizures impairing awareness at 1 year; 10% had surgical adverse effects.', src: ['sz-kwan2010', 'sz-wiebe2001'] },
       { title: 'SUDEP', body: 'Children 0.22 per 1000 patient-years (about 1 in 4500 per year); adults 1.2 per 1000 (about 1 in 1000 per year). The major risk factor is generalized tonic-clonic seizures, and risk rises with their frequency. Tell patients; seizure freedom, especially from tonic-clonic seizures, is strongly associated with lower risk.', src: ['sz-sudep2017'] },
       { title: 'Driving', body: 'Rules differ by country and US state. UK (DVLA), car licence: 6 months off after a first unprovoked seizure (12 months if a factor raises recurrence risk), 12 months seizure-free for epilepsy; bus or lorry: 5 years after a first seizure, 10 years seizure-free off medication for epilepsy. US: each state sets its interval (Washington, for example, 6 months), and some states require physicians to report.', src: ['sz-dvla', 'sz-epigraph-driving'], varies: true },
-      { title: 'New drugs on the horizon', body: 'Azetukalner, a Kv7.2/7.3 potassium-channel opener for adjunctive treatment of focal seizures in adults, had its FDA application accepted in December 2026 with a decision date of 17 September 2027: it is not approved. Other options after drug resistance (surgery, neurostimulation, dietary therapy, syndrome-specific drugs) are chosen at an epilepsy centre.', src: ['sz-azetukalner', 'sz-wiebe2001'], updated: 'Pending 2027' },
+      { title: 'Newer drugs for drug-resistant and syndromic epilepsy', body: '- Cenobamate: focal seizures in adults; start 12.5 mg daily and climb slowly to 200 mg daily (max 400 mg), because fast titration caused DRESS; contraindicated in familial short QT syndrome; lowers hormonal contraceptive effect and raises phenytoin (cut phenytoin up to 50%)\n- Fenfluramine: Dravet and Lennox-Gastaut syndromes from age 2 y; boxed warning for valvular heart disease and pulmonary arterial hypertension, so echocardiography before, every 6 months, and 3-6 months after stopping (REMS)\n- Cannabidiol: Lennox-Gastaut, Dravet and tuberous sclerosis complex from age 1 y; transaminases rise, more with valproate; check ALT, AST and bilirubin first\n- Non-drug options chosen at an epilepsy centre: resective or ablative surgery, vagus nerve stimulation, responsive neurostimulation, thalamic deep brain stimulation, ketogenic diet', src: ['sz-cenobamate-label', 'sz-fenfluramine-label', 'sz-cbd-label'] },
+      { title: 'New drugs on the horizon', body: 'Azetukalner, a Kv7.2/7.3 potassium-channel opener for adjunctive treatment of focal seizures in adults, had its FDA application accepted in December 2026 with a decision date of 17 September 2027: it is not approved.', src: ['sz-azetukalner', 'sz-wiebe2001'], updated: 'Pending 2027' },
     ],
     traps: [
       'Starting valproate in a young woman with JME because it worked best in SANAD II without discussing pregnancy: the malformation rate is 9.7% and it lowers IQ and raises autism risk; lamotrigine or levetiracetam come first when pregnancy is possible.',
@@ -196,7 +200,6 @@ const topics: Topic[] = [
 
 const fc = (topic: string, n: number, front: string, back: string): Flashcard => ({ id: `fc-${topic}-${n}`, topic, front, back });
 
-export const _keep = { sources, topics, fc };
 const questions: Question[] = [
   /* ───────── seizure types and EEG */
   {
@@ -258,7 +261,7 @@ const questions: Question[] = [
   {
     id: 'seizure-types-8', topic: 'seizure-types',
     stem: 'A 7-year-old girl has dozens of daily staring spells lasting about 10 seconds with eyelid flutter. Which EEG finding is most expected?',
-    choices: ['Regular 3 Hz generalized spike-wave provoked by hyperventilation', 'Generalized 1.5 Hz slow spike-wave in sleep', 'Hypsarrhythmia', 'Left centrotemporal sharp waves activated by sleep', 'Generalized periodic discharges with triphasic morphology'],
+    choices: ['3 Hz generalized spike-wave on hyperventilation', 'Generalized 1.5 Hz slow spike-wave in sleep', 'Hypsarrhythmia', 'Left centrotemporal sharp waves activated by sleep', 'Generalized periodic discharges with triphasic morphology'],
     answer: 0,
     why: 'Childhood absence epilepsy (onset 4-10 y) shows regular 3 Hz (2.5-4 Hz) generalized spike-wave lasting 3-20 s, provoked by hyperventilation in most untreated children. Slow spike-wave below 2.5 Hz is typical of atypical absences in Lennox-Gastaut syndrome; hypsarrhythmia belongs to infantile spasms; centrotemporal spikes to SeLECTS.',
     src: ['sz-ilae-ige2022'],
@@ -364,7 +367,7 @@ const questions: Question[] = [
   {
     id: 'epilepsy-care-1', topic: 'epilepsy-care',
     stem: 'A 35-year-old has a first unprovoked tonic-clonic seizure; EEG and MRI are normal. She asks whether starting an ASM now will change her chance of being seizure-free in 5 years. What is the best answer?',
-    choices: ['Yes, immediate treatment doubles long-term remission', 'No; it lowers the 2-year recurrence risk but not long-term remission', 'Yes, but only if started within 24 hours', 'No; treatment does not change any outcome', 'It depends on the drug: valproate improves remission'],
+    choices: ['Yes, immediate treatment doubles long-term remission', 'No; it lowers 2-year recurrence, not long-term remission', 'Yes, provided the drug is started within 24 hours of the seizure', 'No; treatment does not change any outcome', 'It depends on the drug: valproate improves remission'],
     answer: 1,
     why: 'AAN/AES 2015: immediate ASM is likely to reduce recurrence within 2 years (pooled absolute reduction 35%) but is unlikely to improve sustained remission beyond 3 years, and adverse effects occur in 7-31%. The decision should be individual and shared. Saying treatment changes nothing ignores the 2-year benefit.',
     src: ['sz-aan2015'],
@@ -388,7 +391,7 @@ const questions: Question[] = [
   {
     id: 'epilepsy-care-4', topic: 'epilepsy-care',
     stem: 'A 28-year-old woman on lamotrigine 200 mg/day has been seizure-free for a year. She starts a combined estrogen-progestin pill and 6 weeks later has a breakthrough seizure. What is the most likely explanation?',
-    choices: ['The pill lowered her lamotrigine level by about half', 'Lamotrigine made the pill fail', 'The progestin is proconvulsant', 'She developed lamotrigine resistance', 'Lamotrigine induced its own metabolism'],
+    choices: ['The pill lowered her lamotrigine level by about half', 'Lamotrigine made the pill fail', 'The progestin is proconvulsant', 'She developed lamotrigine resistance', 'Lamotrigine induced its own metabolism over the first weeks'],
     answer: 0,
     why: 'Estrogen-containing contraceptives decrease lamotrigine concentrations by about 50%; the dose usually needs adjusting when the pill starts or stops. Lamotrigine has little effect on the pill; the drugs that make the pill fail are enzyme inducers such as carbamazepine. Autoinduction is a carbamazepine property.',
     src: ['sz-ltg-label'],
@@ -404,7 +407,7 @@ const questions: Question[] = [
   {
     id: 'epilepsy-care-6', topic: 'epilepsy-care',
     stem: 'A 23-year-old woman with juvenile myoclonic epilepsy may become pregnant in the next few years. Which plan best follows the 2024 AAN/AES/SMFM guideline?',
-    choices: ['Valproate, since it was best in SANAD II', 'Carbamazepine plus folic acid 4 mg', 'Levetiracetam (or lamotrigine) plus folic acid at least 0.4 mg daily', 'Topiramate, the lowest malformation risk', 'No treatment until after pregnancy'],
+    choices: ['Valproate, since it was best in SANAD II', 'Carbamazepine plus folic acid 4 mg', 'Levetiracetam plus folic acid ≥0.4 mg daily', 'Topiramate, since it carries the lowest malformation risk of all ASMs', 'No treatment until after pregnancy'],
     answer: 2,
     why: 'Use lamotrigine, levetiracetam or oxcarbazepine where appropriate, avoid valproate (MCM 9.7%, lower IQ, autism) and topiramate (MCM 4.5%, small for gestational age), and prescribe at least 0.4 mg folic acid daily before conception. Carbamazepine can aggravate JME. Leaving JME untreated exposes her and a future fetus to convulsive seizures.',
     src: ['sz-aan2024preg', 'sz-ilae-ige2022'],
@@ -420,7 +423,7 @@ const questions: Question[] = [
   {
     id: 'epilepsy-care-8', topic: 'epilepsy-care',
     stem: 'A 34-year-old with mesial temporal sclerosis has failed three appropriate ASMs. He asks what epilepsy surgery offers. Which statement reflects the randomized trial of temporal lobe surgery?',
-    choices: ['Surgery and drugs give the same seizure freedom', 'Surgery is reserved for patients over 50', 'About 20% are seizure-free after surgery', 'Surgery has no adverse effects', 'At 1 year, 58% after surgery vs 8% with drugs were free of seizures impairing awareness'],
+    choices: ['Surgery and drugs give the same seizure freedom', 'Surgery is reserved for patients over 50 who have failed four drugs', 'About 20% are seizure-free after surgery', 'Surgery has no adverse effects', 'At 1 year, 58% vs 8% free of seizures impairing awareness'],
     answer: 4,
     why: 'Wiebe 2001: 58% of the surgical group and 8% of the medical group were free of seizures impairing awareness at 1 year, with better quality of life; 10% had adverse effects of surgery. Surgery is not restricted by age in the trial and is clearly superior in drug-resistant temporal lobe epilepsy.',
     src: ['sz-wiebe2001'],
@@ -428,7 +431,7 @@ const questions: Question[] = [
   {
     id: 'epilepsy-care-9', topic: 'epilepsy-care',
     stem: 'A 30-year-old with frequent nocturnal tonic-clonic seizures asks about the risk of sudden death in epilepsy. Which statement is accurate?',
-    choices: ['SUDEP affects about 1 in 100 adults with epilepsy each year', 'About 1 in 1000 adults with epilepsy per year; frequent tonic-clonic seizures are the major risk factor', 'SUDEP occurs only in children', 'Focal aware seizures are the main risk factor', 'SUDEP risk is the same whatever the seizure control'],
+    choices: ['SUDEP affects about 1 in 100 adults with epilepsy each year', 'About 1 in 1000 adults a year, driven by tonic-clonic seizures', 'SUDEP occurs only in children', 'Focal aware seizures are the main risk factor', 'SUDEP risk is the same whatever the seizure control or seizure type'],
     answer: 1,
     why: 'AAN/AES 2017: SUDEP affects about 1.2 per 1000 adults per year (about 1 in 4500 children per year); the major risk factor is generalized tonic-clonic seizures, rising with their frequency, and seizure freedom is strongly associated with lower risk. The other options overstate the rate or misplace the risk.',
     src: ['sz-sudep2017'],
@@ -436,14 +439,386 @@ const questions: Question[] = [
   {
     id: 'epilepsy-care-10', topic: 'epilepsy-care',
     stem: 'A 42-year-old with bipolar disorder takes valproate. Lamotrigine is to be added for epilepsy. What is the key prescribing adjustment?',
-    choices: ['Double the usual lamotrigine starting dose', 'Stop valproate the day lamotrigine starts', 'Monitor ammonia daily', 'Start lamotrigine at a reduced dose and titrate more slowly', 'No adjustment: they do not interact'],
+    choices: ['Double the usual lamotrigine starting dose', 'Stop valproate abruptly on the day that lamotrigine starts', 'Monitor ammonia daily', 'Start lamotrigine lower and titrate slower', 'No adjustment: they do not interact'],
     answer: 3,
     why: 'Valproate more than doubles lamotrigine levels (half-life about 26 → 70 h); co-administration with valproate and exceeding the recommended initial dose or escalation rate are the risk factors in lamotrigine\'s boxed rash warning. Stopping valproate abruptly risks mood relapse and seizures; ammonia monitoring is for symptoms, not this interaction.',
     src: ['sz-ltg-label', 'sz-vpa-label'],
   },
 ];
-const flashcards: Flashcard[] = [];
-const cases: CaseFile[] = [];
-const notConfirmed: string[] = [];
+const flashcards: Flashcard[] = [
+  /* seizure types and EEG */
+  fc('seizure-types', 1, 'Epileptic seizure (definition)', 'A transient occurrence of signs or symptoms due to abnormal excessive or synchronous neuronal activity in the brain (ILAE).'),
+  fc('seizure-types', 2, 'ILAE 2014 practical definition of epilepsy', 'Any of: (1) ≥2 unprovoked (or reflex) seizures >24 h apart; (2) 1 unprovoked seizure with ≥60% recurrence risk over the next 10 years; (3) an epilepsy syndrome.'),
+  fc('seizure-types', 3, 'Resolved epilepsy', 'Past the age of an age-dependent syndrome, or seizure-free for 10 years with no ASM for the last 5 years.'),
+  fc('seizure-types', 4, 'Acute symptomatic window after stroke, TBI, anoxia or intracranial surgery', 'Within 1 week of the insult (ILAE, Beghi 2010). Metabolic causes must be documented within 24 h.'),
+  fc('seizure-types', 5, 'Metabolic cut-offs for a provoked seizure', 'Glucose <36 or >450 mg/dL; sodium ≤115 mmol/L; total calcium <5.0 mg/dL; magnesium <0.8 mg/dL; BUN >100 mg/dL; creatinine >10 mg/dL.'),
+  fc('seizure-types', 6, 'ILAE 2025: the four seizure classes', 'Focal; generalized; unknown (whether focal or generalized); unclassified. 21 seizure types in all.'),
+  fc('seizure-types', 7, 'Consciousness (ILAE 2025)', 'Defined by awareness (recall) AND responsiveness. If either is impaired, the seizure has impaired consciousness. If undetermined, use the parent term.'),
+  fc('seizure-types', 8, '2017 terms mapped to 2025', 'Focal aware → focal preserved consciousness (FPC); focal impaired awareness → focal impaired consciousness (FIC); focal to bilateral tonic-clonic → focal-to-bilateral tonic-clonic (FBTC); "onset" dropped from class names.'),
+  fc('seizure-types', 9, 'Phase reversal (bipolar montage)', 'Deflections of opposite direction in two adjacent channels that share an electrode: that shared electrode is the point of maximum negativity.'),
+  fc('seizure-types', 10, 'Alpha rhythm', '8-13 Hz over the posterior head in relaxed wakefulness with eyes closed; attenuated by eye opening and attention.'),
+  fc('seizure-types', 11, 'ACNS 2021 electrographic seizure', 'Epileptiform discharges averaging >2.5 Hz for ≥10 s (>25 in 10 s), or any pattern with definite evolution lasting ≥10 s.'),
+  fc('seizure-types', 12, 'ACNS 2021 electrographic status epilepticus', 'Electrographic seizure for ≥10 continuous minutes or ≥20% of any 60-minute period.'),
+  fc('seizure-types', 13, 'Ictal-interictal continuum', 'PDs or spike-wave >1.0 to 2.5 Hz; or 0.5-1 Hz with a plus modifier or fluctuation; or lateralized RDA >1 Hz for ≥10 s with plus or fluctuation; not meeting seizure criteria. A descriptive EEG term, not a diagnosis.'),
+  fc('seizure-types', 14, 'BIRDs', 'Brief potentially ictal rhythmic discharges: rhythmic activity >4 Hz lasting ≥0.5 to <10 s, without a definite clinical correlate.'),
+  fc('seizure-types', 15, 'Hypsarrhythmia', 'Chaotic, high-amplitude, slow background with multifocal epileptiform discharges; typical of infantile epileptic spasms syndrome (onset 1-24 months).'),
+  /* status epilepticus */
+  fc('status', 1, 't1 and t2 for tonic-clonic status (ILAE 2015)', 't1 5 min (start treatment); t2 30 min (risk of long-term consequences).'),
+  fc('status', 2, 't1 and t2 for focal status with impaired consciousness', 't1 10 min; t2 >60 min.'),
+  fc('status', 3, 't1 and t2 for absence status', 't1 10-15 min; t2 unknown.'),
+  fc('status', 4, 'AES 2016 phases', 'Stabilization 0-5 min; initial therapy (benzodiazepine) 5-20 min; second therapy 20-40 min; third therapy 40-60 min.'),
+  fc('status', 5, 'IM midazolam (AES)', '10 mg if >40 kg; 5 mg if 13-40 kg; single dose. Superior to IV lorazepam when there is no IV access (Level A).'),
+  fc('status', 6, 'IV lorazepam (AES)', '0.1 mg/kg (max 4 mg per dose), may repeat once.'),
+  fc('status', 7, 'IV diazepam (AES)', '0.15-0.2 mg/kg (max 10 mg per dose), may repeat once.'),
+  fc('status', 8, 'Rectal diazepam (AES)', '0.2-0.5 mg/kg (max 20 mg), single dose, when IV, IM and intranasal options are not available.'),
+  fc('status', 9, 'Fosphenytoin load and rate', '20 mg PE/kg (max 1500 mg PE). Adults ≤150 mg PE/min; children 2 mg PE/kg/min or 150 mg PE/min, whichever is slower. Continuous ECG and BP.'),
+  fc('status', 10, 'Valproate and levetiracetam loads', 'Valproate 40 mg/kg (max 3000 mg); levetiracetam 60 mg/kg (max 4500 mg). ESETT infused each over 10 min.'),
+  fc('status', 11, 'ESETT result', 'Seizure cessation with improved consciousness at 60 min: levetiracetam 47%, fosphenytoin 45%, valproate 46%; no meaningful difference in efficacy or safety.'),
+  fc('status', 12, 'Super-refractory status epilepticus', 'Status that continues or recurs ≥24 h after the onset of anesthetic therapy, including recurrence on weaning.'),
+  fc('status', 13, 'Hypoglycemia during status (glucose <60 mg/dL)', 'Adults: thiamine 100 mg IV, then 50 mL D50W. Children ≥2 y: D25W 2 mL/kg; <2 y: D12.5W 4 mL/kg.'),
+  fc('status', 14, 'Pyridoxine in status', '100 mg IV in children under 18 months (CPS 2021), for pyridoxine-dependent epilepsy.'),
+  fc('status', 15, 'Buccal midazolam bands (UK)', '3 months-<1 y 2.5 mg; 1-<5 y 5 mg; 5-<10 y 7.5 mg; ≥10 y 10 mg. One dose only.'),
+  /* epilepsy care */
+  fc('epilepsy-care', 1, 'Antiseizure medication (ASM)', 'Current term for antiepileptic drug: it suppresses seizures but does not cure epilepsy or change its course.'),
+  fc('epilepsy-care', 2, 'Recurrence after a first unprovoked seizure (adult)', 'Highest in the first 2 years: 21-45%; about 32% at 1 year and 46% by 5 years (AAN/AES 2015).'),
+  fc('epilepsy-care', 3, 'Effect of immediate ASM after a first seizure', 'Absolute reduction in 2-year recurrence about 35% (95% CI 23-46%); no improvement in sustained remission beyond 3 years; adverse effects 7-31%.'),
+  fc('epilepsy-care', 4, 'Risk factors for a second seizure', 'Prior brain insult (RR 2.55), epileptiform EEG (RR 2.16), significant imaging abnormality (HR 2.44), nocturnal seizure (OR 2.1).'),
+  fc('epilepsy-care', 5, 'SANAD II focal epilepsy', 'Lamotrigine remains first line: levetiracetam was not non-inferior; zonisamide was non-inferior but not better.'),
+  fc('epilepsy-care', 6, 'SANAD II generalized epilepsy', 'Levetiracetam was not non-inferior to valproate; valproate was better per protocol.'),
+  fc('epilepsy-care', 7, 'First drug for childhood absence epilepsy', 'Ethosuximide: as effective as valproate (53% vs 58% freedom from failure at 16 weeks), better than lamotrigine (29%), with less attentional dysfunction (33% vs 49%).'),
+  fc('epilepsy-care', 8, 'Drug-resistant epilepsy (ILAE 2010)', 'Failure of adequate trials of two tolerated, appropriately chosen and used ASM schedules (alone or combined) to achieve sustained seizure freedom.'),
+  fc('epilepsy-care', 9, 'HLA-B*15:02', 'Strongly linked to carbamazepine SJS/TEN (boxed warning); screen patients with ancestry in at-risk populations before carbamazepine, and consider before oxcarbazepine or phenytoin.'),
+  fc('epilepsy-care', 10, 'Major malformation rate per 1000 births: valproate vs lamotrigine', 'Valproate 96.7; lamotrigine 30.7; levetiracetam 34.8; background about 24-29 (AAN/AES/SMFM 2024).'),
+  fc('epilepsy-care', 11, 'Folic acid with ASMs in people who can become pregnant', 'At least 0.4 mg daily before conception and during pregnancy (AAN/AES/SMFM 2024); higher doses vary by guideline.'),
+  fc('epilepsy-care', 12, 'Estrogen pill and lamotrigine', 'Estrogen-containing contraceptives lower lamotrigine about 50%; adjust the dose when the pill starts or stops.'),
+  fc('epilepsy-care', 13, 'Valproate and lamotrigine', 'Valproate more than doubles lamotrigine (half-life about 26 → 70 h): start lower, titrate slower (boxed rash risk).'),
+  fc('epilepsy-care', 14, 'SUDEP incidence', 'Adults 1.2 per 1000 patient-years (about 1 in 1000 per year); children 0.22 per 1000 (about 1 in 4500). Main risk factor: generalized tonic-clonic seizures.'),
+  fc('epilepsy-care', 15, 'Temporal lobe surgery RCT (Wiebe 2001)', 'Free of seizures impairing awareness at 1 year: 58% with surgery vs 8% with continued medical therapy.'),
+];
+
+const cases: CaseFile[] = [
+  {
+    id: 'case-seizure-types-1', topic: 'seizure-types',
+    title: 'A first convulsion at work',
+    setting: 'Emergency department. A 58-year-old accountant collapsed at his desk.',
+    steps: [
+      {
+        prompt: 'Coworkers saw him stiffen, then jerk all four limbs for about 90 s. He was confused for 20 minutes. He has a bitten lateral tongue. No prodrome of sweating or nausea. What happened?',
+        data: [{ label: 'Glucose', value: '104 mg/dL' }, { label: 'Sodium', value: '137 mmol/L' }, { label: 'ECG', value: 'Sinus rhythm, QTc 420 ms' }, { label: 'Temperature', value: '36.9 °C' }],
+        choices: [
+          { text: 'Epileptic seizure', correct: true, feedback: 'Right. Stiffening then jerking, a lateral tongue bite and 20 minutes of postictal confusion point to a tonic-clonic seizure; syncope recovers within seconds.' },
+          { text: 'Vasovagal syncope with convulsive jerks, which are common in syncope', feedback: 'Jerks occur in 90% of induced syncope, but syncope lasts about 12 s and recovers at once. Long confusion and a lateral tongue bite favour a seizure.' },
+          { text: 'Functional (psychogenic nonepileptic) seizure', feedback: 'Functional seizures tend to be long, fluctuating, with closed eyes and no postictal confusion. None of those is here.' },
+          { text: 'Transient ischemic attack', feedback: 'A TIA causes negative focal deficits, not stiffening, jerking and tongue biting.' },
+        ],
+      },
+      {
+        prompt: 'He drinks one beer a week, takes no medicines and has had no head injury or stroke. Labs are normal. How should this seizure be classed?',
+        choices: [
+          { text: 'Acute symptomatic (provoked) seizure', feedback: 'There is no insult within 1 week and no metabolic derangement beyond the ILAE cut-offs, so it is not provoked.' },
+          { text: 'First unprovoked seizure', correct: true, feedback: 'Correct. No acute cause is found. Whether it is already epilepsy depends on the recurrence risk, so the work-up comes next.' },
+          { text: 'Epilepsy, because any seizure in an adult over 50 is epilepsy', feedback: 'Age alone does not meet the ILAE definition: you need two unprovoked seizures, one with ≥60% recurrence risk, or a syndrome.' },
+          { text: 'Reflex seizure', feedback: 'Reflex seizures have a consistent trigger such as flashing lights. None was present.' },
+        ],
+      },
+      {
+        prompt: 'CT head in the ED is normal and he is back to baseline. Which further tests follow the AAN practice parameter?',
+        choices: [
+          { text: 'None: a normal CT closes the work-up', feedback: 'CT misses lesions MRI finds, and EEG shows epileptiform abnormalities in about 23% of adults, which predicts recurrence.' },
+          { text: 'Lumbar puncture and a toxicology screen for every patient', feedback: 'LP and toxicology depend on the clinical setting (fever, immunosuppression, suspected drugs); they are not routine.' },
+          { text: 'EEG and brain MRI', correct: true, feedback: 'Right. AAN 2007: EEG and neuroimaging should be considered (Level B); MRI is preferred to CT for lesions that cause epilepsy.' },
+          { text: 'A 72-hour Holter monitor and a tilt-table test instead of neurological tests', feedback: 'Cardiac testing suits suspected syncope. This event was a seizure.' },
+        ],
+      },
+      {
+        prompt: 'EEG: left anterior temporal sharp waves with phase reversal at F7. MRI: left hippocampal sclerosis. He asks about his risk and whether to start a drug.',
+        data: [{ label: 'EEG', value: 'Left temporal sharp waves, phase reversal F7', flag: 'high' }, { label: 'MRI', value: 'Left hippocampal sclerosis', flag: 'high' }],
+        choices: [
+          { text: 'His risk is the same as anyone with a first seizure; no need to discuss treatment', feedback: 'Epileptiform EEG (RR 2.16) and a significant imaging lesion (HR 2.44) each raise the recurrence risk.' },
+          { text: 'Risk is raised; offer an ASM to cut 2-year recurrence', correct: true, feedback: 'Correct. With these findings his risk is high, likely meeting the ILAE one-seizure epilepsy definition. Immediate ASM reduces 2-year recurrence by about 35% absolute.' },
+          { text: 'Start an ASM because it will raise his chance of remission at 5 years', feedback: 'AAN/AES 2015: immediate treatment does not improve sustained remission beyond 3 years. Offer it to prevent early recurrence.' },
+          { text: 'No drug may be started until a second seizure occurs', feedback: 'The two-seizure rule is outdated; one seizure with high recurrence risk is enough to diagnose and treat.' },
+        ],
+      },
+      {
+        prompt: 'He drives to work each day. What do you tell him?',
+        choices: [
+          { text: 'No restriction is needed after a single seizure', feedback: 'Every jurisdiction restricts driving after a seizure; the length differs.' },
+          { text: 'He may never drive again', feedback: 'Bans are time-limited; in the UK it is 6-12 months for a car licence.' },
+          { text: 'Stop now; give and document the local rule', correct: true, feedback: 'Right. US rules are set by each state (often 3-12 months, some with physician reporting); the UK DVLA requires 6 months after a first unprovoked seizure (12 if a risk factor raises recurrence) and 12 months for epilepsy.' },
+          { text: 'He can drive after 1 week if he feels well', feedback: 'No jurisdiction uses a 1-week interval.' },
+        ],
+      },
+    ],
+    takeaway: 'Confirm it was a seizure, show it was unprovoked, then let EEG and MRI estimate the recurrence risk. A high-risk single seizure can already be epilepsy; immediate treatment lowers early recurrence but not long-term remission. Driving rules vary by jurisdiction.',
+    src: ['sz-lempert1994', 'sz-beghi2010', 'sz-aan2007', 'sz-aan2015', 'sz-ilae2014def', 'sz-dvla', 'sz-epigraph-driving'],
+  },
+  {
+    id: 'case-seizure-types-2', topic: 'seizure-types',
+    title: 'A 7-year-old who "zones out"',
+    setting: 'Pediatric clinic. A 7-year-old girl is referred because her teacher sees many staring spells each day.',
+    steps: [
+      {
+        prompt: 'The spells last about 10 s, start and stop abruptly, with eyelid flutter; she resumes what she was doing and does not recall them. They happen dozens of times a day. Most likely diagnosis?',
+        choices: [
+          { text: 'Daydreaming in a child with attention problems', feedback: 'Daydreaming can be interrupted by touch or voice and rarely has eyelid flutter or abrupt offsets dozens of times a day.' },
+          { text: 'Focal impaired consciousness seizures', feedback: 'Focal seizures usually last longer (30 s to minutes), often have an aura and automatisms, and are followed by confusion.' },
+          { text: 'Childhood absence epilepsy', correct: true, feedback: 'Right. Many brief daily spells with abrupt onset and offset and no postictal state, onset at 4-10 y, fit childhood absence epilepsy.' },
+          { text: 'Vasovagal syncope', feedback: 'Syncope needs a trigger, causes loss of posture and is not repeated dozens of times a day.' },
+        ],
+      },
+      {
+        prompt: 'In the office she hyperventilates and at 90 s stops counting and stares for 9 s. What will the EEG most likely show during the spell?',
+        choices: [
+          { text: 'Centrotemporal sharp waves activated by sleep', feedback: 'That is SeLECTS, with nocturnal hemifacial seizures, not daily staring spells.' },
+          { text: 'Regular 3 Hz generalized spike-wave', correct: true, feedback: 'Correct. Childhood absence epilepsy shows regular 3 Hz (2.5-4 Hz) generalized spike-wave lasting 3-20 s, provoked by hyperventilation in most untreated children.' },
+          { text: 'Hypsarrhythmia', feedback: 'Hypsarrhythmia belongs to infantile epileptic spasms syndrome, with onset at 1-24 months.' },
+          { text: 'Lateralized periodic discharges', feedback: 'LPDs are an ICU pattern after acute focal brain injury.' },
+        ],
+        data: [{ label: 'Hyperventilation', value: 'Spell provoked at 90 s', flag: 'high' }],
+      },
+      {
+        prompt: 'How is her seizure type named in the 2025 ILAE classification?',
+        choices: [
+          { text: 'Focal preserved consciousness seizure', feedback: 'Consciousness is impaired, and the EEG onset is generalized.' },
+          { text: 'Unclassified seizure', feedback: 'Unclassified is used only when there is too little information; here clinical and EEG features are typical.' },
+          { text: 'Generalized typical absence seizure', correct: true, feedback: 'Right. Typical absence is one of the generalized types; the 2025 version drops the "nonmotor" label.' },
+          { text: 'Seizure of unknown origin with impaired consciousness', feedback: 'The EEG shows generalized onset, so the origin is known.' },
+        ],
+      },
+      {
+        prompt: 'She has had no tonic-clonic seizures. Which first drug do you recommend?',
+        choices: [
+          { text: 'Carbamazepine, a well-known first-line ASM', feedback: 'Sodium-channel blockers can aggravate absence seizures.' },
+          { text: 'Ethosuximide', correct: true, feedback: 'Correct. In the childhood absence trial, ethosuximide (53%) matched valproate (58%) and beat lamotrigine (29%), with less attentional dysfunction than valproate (33% vs 49%).' },
+          { text: 'Lamotrigine, because it has the fewest adverse effects', feedback: 'Lamotrigine failed more often (29% freedom from failure at 16 weeks).' },
+          { text: 'Oxcarbazepine at a low dose', feedback: 'Oxcarbazepine is also a sodium-channel blocker that can worsen absence seizures.' },
+        ],
+      },
+    ],
+    takeaway: 'Many brief daily staring spells provoked by hyperventilation in a school-age child mean childhood absence epilepsy: 3 Hz generalized spike-wave on EEG, ethosuximide first, and no carbamazepine or oxcarbazepine.',
+    src: ['sz-ilae-ige2022', 'sz-ilae2025guide', 'sz-cae2010', 'sz-ilae-child2022'],
+  },
+  {
+    id: 'case-status-1', topic: 'status',
+    title: 'Convulsing on the sidewalk',
+    setting: 'Emergency department. EMS brings a 32-year-old man (78 kg) who drinks heavily; he has been convulsing for 3 minutes.',
+    steps: [
+      {
+        prompt: 'He is still convulsing on arrival. What do you do first?',
+        choices: [
+          { text: 'ABC, oxygen, IV, onset time, glucose', correct: true, feedback: 'Right. The 0-5 minute stabilization phase: ABC, timing, access and glucose.' },
+          { text: 'Rapid sequence intubation now', feedback: 'Intubation is for airway failure or refractory status; most patients stop with a benzodiazepine.' },
+          { text: 'Observe until 30 minutes to meet the definition', feedback: 'Treatment starts at t1 (5 min); 30 min is t2, when injury is likely.' },
+          { text: 'Load phenytoin first', feedback: 'Benzodiazepines come first; second-line drugs follow at 20 minutes.' },
+        ],
+      },
+      {
+        prompt: 'Fingerstick glucose is low.',
+        data: [{ label: 'Glucose', value: '48 mg/dL', flag: 'low' }],
+        choices: [
+          { text: '50 mL D50W alone, thiamine later', feedback: 'In an adult at risk of thiamine deficiency, give thiamine 100 mg IV first, then dextrose.' },
+          { text: 'Thiamine 100 mg IV, then 50 mL D50W IV', correct: true, feedback: 'Correct. AES: glucose <60 mg/dL in adults: thiamine 100 mg IV then 50 mL D50W.' },
+          { text: 'Oral glucose gel', feedback: 'Never give oral glucose to a convulsing patient: aspiration risk.' },
+          { text: 'No treatment; low glucose is from the seizure', feedback: 'Hypoglycemia can cause or perpetuate seizures and must be corrected.' },
+        ],
+      },
+      {
+        prompt: 'At 6 minutes he is still convulsing; the IV works. Which benzodiazepine dose?',
+        choices: [
+          { text: 'IV lorazepam 1 mg', feedback: 'Underdosing is the commonest error. The dose is 0.1 mg/kg (max 4 mg): 4 mg here.' },
+          { text: 'IV diazepam 20 mg', feedback: 'IV diazepam is 0.15-0.2 mg/kg with a 10 mg maximum per dose.' },
+          { text: 'IV levetiracetam 4500 mg as first-line therapy', feedback: 'Levetiracetam is a second-line drug after benzodiazepine failure.' },
+          { text: 'IV lorazepam 4 mg', correct: true, feedback: 'Right. 0.1 mg/kg × 78 kg = 7.8 mg, capped at 4 mg.' },
+        ],
+      },
+      {
+        prompt: 'At 12 minutes, 5 minutes after the lorazepam, he is still convulsing. Next?',
+        choices: [
+          { text: 'Repeat IV lorazepam 4 mg once', correct: true, feedback: 'Correct. AES allows one repeat of IV lorazepam at full dose; NICE gives a second dose if seizures continue 5-10 minutes after the first.' },
+          { text: 'Lorazepam 1 mg every 2 minutes until he stops', feedback: 'Repeated small doses underdose and delay second-line therapy; give one full repeat dose.' },
+          { text: 'Start a propofol infusion without intubation', feedback: 'Anesthetic infusions belong to refractory status and need airway control and EEG.' },
+          { text: 'Wait 15 minutes for the first dose to work', feedback: 'The first dose has had its chance; waiting prolongs status.' },
+        ],
+      },
+      {
+        prompt: 'At 22 minutes he is still seizing. He has jaundice and known cirrhosis.',
+        data: [{ label: 'ALT', value: '210 U/L', flag: 'high' }, { label: 'Bilirubin', value: '4.2 mg/dL', flag: 'high' }, { label: 'ECG', value: 'Sinus rhythm 110/min' }],
+        choices: [
+          { text: 'Valproate 3000 mg IV', feedback: 'Valproate is contraindicated in hepatic disease.' },
+          { text: 'Fosphenytoin 1500 mg PE pushed over 3 minutes', feedback: 'That is 500 mg PE/min; the adult maximum is 150 mg PE/min (boxed warning for hypotension and arrhythmia).' },
+          { text: 'Levetiracetam 4500 mg IV over 10 minutes', correct: true, feedback: 'Right. 60 mg/kg = 4680 mg, capped at 4500 mg. ESETT showed equal efficacy of the three drugs; levetiracetam avoids the liver and heart concerns here.' },
+          { text: 'A third and fourth lorazepam dose', feedback: 'After two full benzodiazepine doses, move to a second-line load.' },
+        ],
+      },
+      {
+        prompt: 'At 45 minutes the convulsions have stopped, but he does not open his eyes to pain and has subtle rhythmic eyelid twitching.',
+        choices: [
+          { text: 'Postictal state: reassess in the morning', feedback: 'Failure to improve after convulsive status with subtle twitching suggests nonconvulsive status, which only EEG can show.' },
+          { text: 'Urgent EEG to look for nonconvulsive status', correct: true, feedback: 'Correct. Use ACNS seizure criteria and the Salzburg criteria; continuous EEG if available.' },
+          { text: 'Discharge once alcohol levels fall', feedback: 'He is comatose after status; this is ICU care.' },
+          { text: 'MRI first and EEG tomorrow', feedback: 'EEG is the urgent test; ongoing electrographic seizures cause harm while you wait.' },
+        ],
+      },
+    ],
+    takeaway: 'Stabilize and check glucose (thiamine first in adults at risk), give a full-dose benzodiazepine at 5 minutes and repeat once, load a second-line drug chosen by contraindications at 20 minutes, and get an EEG if the patient does not wake.',
+    src: ['sz-aes2016', 'sz-aes-chart', 'sz-nice-ng217', 'sz-esett2019', 'sz-fos-label', 'sz-vpa-label', 'sz-acns2021', 'sz-punia2025'],
+  },
+  {
+    id: 'case-status-2', topic: 'status',
+    title: 'A toddler with fever who will not stop seizing',
+    setting: 'Home, then pediatric emergency department. A 3-year-old boy (15 kg) with fever and a past febrile seizure begins convulsing.',
+    steps: [
+      {
+        prompt: 'His parents have a UK prescription of age-banded buccal midazolam. The convulsion has lasted 5 minutes. Which dose?',
+        choices: [
+          { text: '2.5 mg', feedback: '2.5 mg is the band for 3 months to under 1 year.' },
+          { text: '5 mg', correct: true, feedback: 'Right. Age 1 to under 5 years: 5 mg, one dose only; call an ambulance if the seizure has not stopped 10 minutes after it.' },
+          { text: '10 mg', feedback: '10 mg is the band for 10 years and older.' },
+          { text: 'Wait until 10 minutes before giving anything', feedback: 'For a tonic-clonic seizure t1 is 5 minutes: give the rescue drug now.' },
+        ],
+      },
+      {
+        prompt: 'In the ED at 15 minutes he is still convulsing. No IV yet. What next?',
+        choices: [
+          { text: 'A third and fourth benzodiazepine dose in a row', feedback: 'Limit benzodiazepines to two doses, then move to a second-line drug.' },
+          { text: 'Rectal diazepam 20 mg', feedback: 'Rectal diazepam is 0.2-0.5 mg/kg (max 20 mg): at most 7.5 mg here, and IM midazolam works faster.' },
+          { text: 'Second benzodiazepine dose: IM midazolam 5 mg', correct: true, feedback: 'Correct. A second dose is given if the seizure continues 5-10 minutes after the first (NICE). AES IM midazolam band 13-40 kg = 5 mg.' },
+          { text: 'Intramuscular phenytoin', feedback: 'Phenytoin is not given IM; fosphenytoin is given IV in status.' },
+        ],
+      },
+      {
+        prompt: 'At 25 minutes he is still seizing; an intraosseous line is in place. Which second-line load?',
+        data: [{ label: 'Weight', value: '15 kg' }, { label: 'ECG', value: 'Sinus tachycardia 160/min' }],
+        choices: [
+          { text: 'Levetiracetam 900 mg over 10 minutes', correct: true, feedback: 'Right. 60 mg/kg × 15 kg = 900 mg. ESETT: 52% success in children; EcLiPSE and ConSEPT found levetiracetam as good as phenytoin.' },
+          { text: 'Fosphenytoin 300 mg PE pushed over 1 minute', feedback: 'The dose is right (20 mg PE/kg) but the child rate is 2 mg PE/kg/min = 30 mg PE/min: at least 10 minutes.' },
+          { text: 'Valproate 1500 mg (100 mg/kg)', feedback: 'The valproate load is 40 mg/kg: 600 mg.' },
+          { text: 'Another midazolam dose', feedback: 'He has had two benzodiazepine doses; more add respiratory depression without much benefit.' },
+        ],
+      },
+      {
+        prompt: 'The seizure stops at 32 minutes. Twenty minutes later he is drowsy but localizes pain and is improving.',
+        data: [{ label: 'Temperature', value: '39.4 °C', flag: 'high' }, { label: 'Glucose', value: '92 mg/dL' }, { label: 'Sodium', value: '136 mmol/L' }],
+        choices: [
+          { text: 'Start long-term phenytoin before discharge to prevent recurrence', feedback: 'Long-term ASM is not indicated after febrile status without an underlying epilepsy.' },
+          { text: 'Send home now that the seizure has stopped', feedback: 'He needs observation for recovery and a search for the cause of fever, including CNS infection.' },
+          { text: 'Intubate and start a midazolam infusion', feedback: 'He is improving and breathing; refractory therapy is not needed.' },
+          { text: 'Watch recovery, find the cause, EEG if no recovery', correct: true, feedback: 'Correct. Watch for return to baseline; incomplete recovery suggests nonconvulsive status. Find the cause.' },
+        ],
+      },
+    ],
+    takeaway: 'In children, give the rescue benzodiazepine at 5 minutes by the available route, allow one more dose, then load levetiracetam 60 mg/kg (or fosphenytoin at ≤2 mg PE/kg/min, or valproate 40 mg/kg). Every dose is weight- or age-based and capped.',
+    src: ['sz-buccolam', 'sz-nice-ng217', 'sz-aes-chart', 'sz-esett2020', 'sz-eclipse2019', 'sz-consept2019', 'sz-fos-label'],
+  },
+  {
+    id: 'case-epilepsy-care-1', topic: 'epilepsy-care',
+    title: 'Morning jerks in a university student',
+    setting: 'Neurology clinic. A 20-year-old woman drops cups in the morning and had one convulsion after an all-night study session.',
+    steps: [
+      {
+        prompt: 'EEG shows irregular generalized polyspike-wave at 4-5 Hz and a photoparoxysmal response. Which syndrome?',
+        data: [{ label: 'EEG', value: 'Generalized polyspike-wave 4-5 Hz; photoparoxysmal response', flag: 'high' }],
+        choices: [
+          { text: 'Childhood absence epilepsy', feedback: 'CAE starts at 4-10 y with regular 3 Hz spike-wave and frequent absences.' },
+          { text: 'Juvenile myoclonic epilepsy', correct: true, feedback: 'Right. Morning myoclonus, tonic-clonic seizures after sleep deprivation, onset 10-24 y, and generalized polyspike-wave >3-5.5 Hz with photosensitivity in over a third.' },
+          { text: 'Focal epilepsy of frontal origin', feedback: 'The EEG discharges are generalized, not focal.' },
+          { text: 'Self-limited epilepsy with centrotemporal spikes', feedback: 'SeLECTS is a childhood syndrome with centrotemporal spikes.' },
+        ],
+      },
+      {
+        prompt: 'She takes a combined estrogen-progestin pill and may want children in a few years. Which ASM do you start?',
+        choices: [
+          { text: 'Valproate, the most effective drug in SANAD II', feedback: 'Valproate has the highest teratogenic risk (MCM 96.7 per 1000, lower IQ, autism); avoid it in people who can become pregnant.' },
+          { text: 'Carbamazepine', feedback: 'Carbamazepine can aggravate myoclonic and absence seizures and induces contraceptive metabolism.' },
+          { text: 'Levetiracetam', correct: true, feedback: 'Correct. Effective in generalized epilepsy, low malformation rate (34.8 per 1000), and no effect on the pill.' },
+          { text: 'Phenobarbital', feedback: 'MCM 60.3 per 1000, sedation, and enzyme induction that weakens the pill.' },
+        ],
+      },
+      {
+        prompt: 'What folic acid advice fits the 2024 AAN/AES/SMFM guideline?',
+        choices: [
+          { text: 'At least 0.4 mg daily, starting before conception', correct: true, feedback: 'Right. Higher doses are used in some countries and guidelines; the AAN minimum is 0.4 mg daily.' },
+          { text: 'None until a pregnancy test is positive', feedback: 'Neural tube closure occurs early, often before pregnancy is recognized; start before conception.' },
+          { text: 'Only if she takes valproate', feedback: 'The recommendation applies to people with epilepsy of childbearing potential on any ASM.' },
+          { text: 'Folic acid is contraindicated with ASMs', feedback: 'Folic acid is recommended, not contraindicated.' },
+        ],
+      },
+      {
+        prompt: 'A year later she is irritable and low on levetiracetam, and you switch to lamotrigine. She stays on the combined pill. What will happen to lamotrigine?',
+        choices: [
+          { text: 'Lamotrigine will make her pill fail', feedback: 'Lamotrigine is not an enzyme inducer; the interaction runs the other way.' },
+          { text: 'No interaction is expected', feedback: 'Estrogen-containing contraceptives lower lamotrigine about 50%.' },
+          { text: 'Lamotrigine will induce its own metabolism', feedback: 'That is carbamazepine (autoinduction), not lamotrigine.' },
+          { text: 'Levels fall about 50% on the pill', correct: true, feedback: 'Correct. Titrate to effect, consider levels, and adjust when the pill starts or stops.' },
+        ],
+      },
+    ],
+    takeaway: 'In JME, pick a broad-spectrum drug that fits the person: levetiracetam or lamotrigine for someone who may become pregnant, folic acid at least 0.4 mg daily, no sodium-channel blockers, and remember that estrogen halves lamotrigine.',
+    src: ['sz-ilae-ige2022', 'sz-aan2024preg', 'sz-sanad2-gen', 'sz-ltg-label', 'sz-cbz-label'],
+  },
+  {
+    id: 'case-epilepsy-care-2', topic: 'epilepsy-care',
+    title: 'Two drugs, still seizing',
+    setting: 'Epilepsy clinic. A 34-year-old man has had monthly focal impaired consciousness seizures with an epigastric aura since age 19.',
+    steps: [
+      {
+        prompt: 'He took carbamazepine 800 mg/day for 2 years and lamotrigine 400 mg/day for 1 year, both tolerated, with continued seizures. He takes his drugs reliably. Is his epilepsy drug-resistant?',
+        data: [{ label: 'Carbamazepine', value: '800 mg/day × 2 years, tolerated, seizures continued' }, { label: 'Lamotrigine', value: '400 mg/day × 1 year, tolerated, seizures continued' }],
+        choices: [
+          { text: 'No: three drugs must fail', feedback: 'The ILAE definition needs two adequate, tolerated, appropriate trials, not three.' },
+          { text: 'Yes: two informative trials failed', correct: true, feedback: 'Correct (ILAE 2010). Both drugs suit focal seizures and were used at adequate doses for long enough.' },
+          { text: 'No: only seizures with impaired consciousness count', feedback: 'All seizure types count toward sustained seizure freedom.' },
+          { text: 'Cannot say until drug levels are measured', feedback: 'Levels can help adherence checks, but adequate dosing and duration define an informative trial.' },
+        ],
+      },
+      {
+        prompt: 'What is the next step?',
+        choices: [
+          { text: 'Add a third drug and review in 5 years', feedback: 'The chance of freedom falls with each further drug; delaying referral costs years.' },
+          { text: 'Stop all ASMs to see what happens', feedback: 'Stopping risks tonic-clonic seizures, status and SUDEP.' },
+          { text: 'Refer for presurgical evaluation', correct: true, feedback: 'Right. Video-EEG also checks the diagnosis (functional seizures, syncope) before surgery is planned.' },
+          { text: 'Implant a vagus nerve stimulator without further testing', feedback: 'Stimulation is considered after a surgical evaluation shows resection is not possible.' },
+        ],
+      },
+      {
+        prompt: 'MRI shows left mesial temporal sclerosis and video-EEG records left temporal onsets. What does the randomized trial tell him about surgery?',
+        data: [{ label: 'MRI', value: 'Left mesial temporal sclerosis', flag: 'high' }],
+        choices: [
+          { text: 'At 1 year, 58% vs 8% were free of seizures impairing awareness', correct: true, feedback: 'Correct (Wiebe 2001). Quality of life was also better with surgery.' },
+          { text: 'Surgery and medical therapy give the same results', feedback: 'Surgery was clearly superior in drug-resistant temporal lobe epilepsy.' },
+          { text: 'About 10% become seizure-free with surgery', feedback: 'Seizure freedom was 58% in the surgical arm.' },
+          { text: 'Surgery helps only patients over 50 years', feedback: 'The trial enrolled adults of working age; age is not a bar.' },
+        ],
+      },
+      {
+        prompt: 'He has 3 focal-to-bilateral tonic-clonic seizures a year, mostly in sleep. He asks about sudden death in epilepsy.',
+        choices: [
+          { text: 'SUDEP affects about 1 in 100 adults with epilepsy each year', feedback: 'That overstates the rate tenfold.' },
+          { text: 'SUDEP affects only children', feedback: 'Adult rates (1.2 per 1000) are higher than in children (0.22 per 1000).' },
+          { text: 'About 1 in 1000 adults a year, driven by tonic-clonic seizures', correct: true, feedback: 'Correct (AAN/AES 2017). His nocturnal tonic-clonic seizures raise his risk; surgery that stops them lowers it.' },
+          { text: 'His focal seizures carry the same risk as tonic-clonic ones', feedback: 'Generalized tonic-clonic seizures are the major risk factor, rising with frequency.' },
+        ],
+      },
+    ],
+    takeaway: 'Two failed, tolerated, appropriate ASM trials make epilepsy drug-resistant: refer for video-EEG and surgical evaluation without delay. Temporal lobe surgery beats more drugs, and stopping tonic-clonic seizures lowers SUDEP risk.',
+    src: ['sz-kwan2010', 'sz-wiebe2001', 'sz-sudep2017'],
+  },
+];
+
+const notConfirmed: string[] = [
+  'The 2025 ILAE taxonomy table is an image; the split of 21 seizure types into 4 focal, 12 generalized and 4 unknown plus unclassified is inferred from the text and Box 2 of the practical guide.',
+  'Beghi 2010 (ILAE acute symptomatic seizure) was read only as an abstract; the metabolic cut-offs come from Sutton 2020, which tabulates them, and the 7-48 h alcohol window attributed to Beghi is from memory.',
+  'Trinka 2015 Table 1 (t1 and t2 by type) was read in a secondary reproduction, which gives 15 min for absence status; the original gives 10-15 min.',
+  'The AES 2016 algorithm doses were read in a hospital reproduction of the figure and confirmed against the guideline text and ESETT; the original figure was not opened.',
+  'The Neurocritical Care Society 2012 guideline full text was refused; anesthetic infusion doses are not given, and refractory status is described by the AES third phase.',
+  'Spike duration (20 to <70 ms), sleep spindle frequency (about 11-15 Hz) and the sleep stages of vertex waves are from memory; the IFCN glossary sections were not reached.',
+  'The item list of the Calgary syncope-seizure score is from memory; only its 94% sensitivity and specificity were read.',
+  'Interaction-matrix cells marked as from memory (warfarin, DOAC and pairwise ASM interactions other than lamotrigine-estrogen and lamotrigine-valproate) were not re-read in labels or the EHRA guide.',
+  'Levetiracetam renal dose bands are from memory; the tools say only that maintenance doses are adjusted by creatinine clearance.',
+  'Device indications (vagus nerve stimulation from age 4 y, responsive neurostimulation and thalamic deep brain stimulation in adults) and ketogenic diet indications are from memory.',
+  'The recurrence-risk curve is a teaching Weibull model fitted through the AAN/AES 2015 anchors (32% at 1 year, 46% at 5 years); the treated curve uses an assumed hazard ratio, not a published estimate.',
+  'The ASM picker ranks drugs with teaching weights built from SANAD II, the childhood absence trial, the 2024 pregnancy guideline and labels; the weights are not a validated tool.',
+];
 
 export const DOMAIN: Domain = { sources, topics, questions, flashcards, cases, notConfirmed };

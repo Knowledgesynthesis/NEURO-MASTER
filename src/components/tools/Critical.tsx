@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { Frame, Stat } from './Frame';
+import { Tree } from './Kit';
 import { Slider, Toggle, Segmented, Verdict, type Tone } from '@/components/ui/Controls';
 import { Button } from '@/components/ui/Button';
 import { Plot } from '@/components/ui/Plot';
@@ -722,7 +723,568 @@ function OsmoTool() {
   );
 }
 
-/*__COMA__*/
+/* ═════════════════════════ COMA AND BRAIN DEATH */
+
+/* ───────────── GCS and FOUR in one panel */
+const GCS_E = ['None', 'To pressure', 'To sound', 'Spontaneous'];
+const GCS_V = ['None', 'Sounds', 'Words', 'Confused', 'Orientated'];
+const GCS_M = ['None', 'Extension', 'Abnormal flexion', 'Normal flexion', 'Localising', 'Obeys commands'];
+const FOUR_E = ['Eyelids stay closed with pain', 'Eyelids closed, open to pain', 'Eyelids closed, open to loud voice', 'Eyelids open, not tracking', 'Eyelids open or opened, tracking or blinking to command'];
+const FOUR_M = ['No response to pain or generalized myoclonus status', 'Extension to pain', 'Flexion to pain', 'Localizing to pain', 'Thumbs-up, fist or peace sign'];
+const FOUR_B = ['Absent pupil, corneal and cough reflexes', 'Pupil and corneal reflexes absent', 'Pupil or corneal reflexes absent', 'One pupil wide and fixed', 'Pupil and corneal reflexes present'];
+const FOUR_R = ['Breathes at ventilator rate or apnea', 'Breathes above ventilator rate', 'Not intubated, irregular breathing', 'Not intubated, Cheyne-Stokes pattern', 'Not intubated, regular breathing'];
+interface GfState { e: number; v: number; vNT: boolean; m: number; prs: number; fe: number; fm: number; fb: number; fr: number }
+const GF_PRESETS: Record<string, GfState> = {
+  tbi: { e: 2, v: 1, vNT: true, m: 4, prs: 0, fe: 1, fm: 3, fb: 4, fr: 1 },
+  herniating: { e: 1, v: 1, vNT: true, m: 2, prs: 1, fe: 0, fm: 1, fb: 3, fr: 1 },
+  lockedin: { e: 4, v: 1, vNT: false, m: 1, prs: 0, fe: 4, fm: 0, fb: 4, fr: 4 },
+  confused: { e: 4, v: 4, vNT: false, m: 6, prs: 0, fe: 4, fm: 4, fb: 4, fr: 4 },
+};
+function ScoreRow({ label, names, value, onChange, base }: { label: string; names: string[]; value: number; onChange: (v: number) => void; base: number }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="text-xs font-semibold">{label}</legend>
+      <div className="mt-1 grid gap-1">
+        {names.map((n, i) => {
+          const pts = i + base;
+          return (
+            <button key={n} type="button" aria-pressed={value === pts} onClick={() => onChange(pts)}
+              className={cn('flex items-center justify-between gap-2 rounded-lg border px-2 py-1 text-left text-xs transition', value === pts ? 'border-primary bg-primary/10' : 'hover:bg-muted')}>
+              <span className="min-w-0">{n}</span><span className="shrink-0 font-bold tabular-nums">{pts}</span>
+            </button>
+          );
+        }).reverse()}
+      </div>
+    </fieldset>
+  );
+}
+function GcsFourTool() {
+  const [s, setS] = useState<GfState>(GF_PRESETS.tbi);
+  const set = (k: keyof GfState) => (v: number | boolean) => setS((o) => ({ ...o, [k]: v }));
+  const gcs = C.gcsTotal(s.e, s.v, s.m);
+  const gcsShown = s.vNT ? `E${s.e} VNT M${s.m}` : `E${s.e} V${s.v} M${s.m} = ${gcs}`;
+  const gp = C.gcsP(gcs, s.prs);
+  const four = C.fourTotal(s.fe, s.fm, s.fb, s.fr);
+  const sev = C.tbiSeverity(gcs);
+  const bars: [string, number, number, string][] = [['E', s.fe, 4, BLUE], ['M', s.fm, 4, VIOLET], ['B', s.fb, 4, AMBER], ['R', s.fr, 4, TEAL]];
+  return (
+    <Frame id="gcs-four" title="GCS, GCS-Pupils and FOUR score" sub="Score the same patient on both scales. GCS records eyes, verbal and motor; FOUR adds brainstem reflexes and breathing and works in intubated patients." src={['cc-gcs', 'cc-gcsp2018', 'cc-four2005', 'cc-four2009']}>
+      <Chips label="Patients" onPick={(k) => setS(GF_PRESETS[k])} items={[{ v: 'tbi', l: 'Intubated TBI' }, { v: 'herniating', l: 'Herniating' }, { v: 'lockedin', l: 'Locked-in' }, { v: 'confused', l: 'Confused, talking' }]} />
+      <div className="mt-3 grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0 space-y-2">
+          <div className="text-sm font-semibold">Glasgow Coma Scale</div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <ScoreRow label="Eyes (E)" names={GCS_E} value={s.e} onChange={set('e')} base={1} />
+            <div className="min-w-0">
+              <ScoreRow label="Verbal (V)" names={GCS_V} value={s.v} onChange={set('v')} base={1} />
+              <div className="mt-1"><Toggle label="Not testable (intubated)" on={s.vNT} onChange={set('vNT')} /></div>
+            </div>
+            <ScoreRow label="Motor (M)" names={GCS_M} value={s.m} onChange={set('m')} base={1} />
+          </div>
+          <Segmented label="Pupils unreactive to light" value={String(s.prs) as '0' | '1' | '2'} onChange={(v) => set('prs')(Number(v))} options={[{ v: '0', l: 'Neither (0)' }, { v: '1', l: 'One (1)' }, { v: '2', l: 'Both (2)' }]} />
+        </div>
+        <div className="min-w-0 space-y-2">
+          <div className="text-sm font-semibold">FOUR score (Full Outline of UnResponsiveness)</div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <ScoreRow label="Eye response" names={FOUR_E} value={s.fe} onChange={set('fe')} base={0} />
+            <ScoreRow label="Motor response" names={FOUR_M} value={s.fm} onChange={set('fm')} base={0} />
+            <ScoreRow label="Brainstem reflexes" names={FOUR_B} value={s.fb} onChange={set('fb')} base={0} />
+            <ScoreRow label="Respiration" names={FOUR_R} value={s.fr} onChange={set('fr')} base={0} />
+          </div>
+        </div>
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-4" aria-live="polite">
+        <Stat label="GCS" value={s.vNT ? `${s.e + s.m}+NT` : gcs} />
+        <Stat label="Record as" value={<span className="text-sm">{gcsShown}</span>} />
+        <Stat label="GCS-P (GCS - pupil score)" value={s.vNT ? 'needs V' : gp} />
+        <Stat label="FOUR" value={`${four}/16`} />
+      </div>
+      <svg viewBox="0 0 360 70" className="mt-2 h-auto w-full" role="img" aria-label={`FOUR components: eye ${s.fe}, motor ${s.fm}, brainstem ${s.fb}, respiration ${s.fr}`}>
+        {bars.map(([l, v, max, col], i) => (
+          <g key={l}>
+            <text x={i * 90 + 4} y={14} fontSize={11} fill="currentColor">{l} {v}/{max}</text>
+            <rect x={i * 90 + 4} y={22} width={80} height={14} rx={4} fill="currentColor" opacity={0.12} />
+            <rect x={i * 90 + 4} y={22} width={(80 * v) / max} height={14} rx={4} fill={col} />
+          </g>
+        ))}
+        <text x={4} y={60} fontSize={10} fill="currentColor" className="text-muted-foreground">FOUR 0 with absent brainstem reflexes and apnea is the clinical picture that prompts a formal BD/DNC evaluation.</text>
+      </svg>
+      <div className="mt-2 grid gap-2">
+        {!s.vNT && <Verdict tone={sev === 'severe' ? 'stop' : sev === 'moderate' ? 'warn' : 'ok'} title={`GCS ${gcs}: ${sev} band if this is a head injury after resuscitation`}>Mild 13-15, moderate 9-12, severe 3-8. Report E, V and M separately: the motor score carries most of the prognostic weight.</Verdict>}
+        {s.vNT && <Verdict tone="info" title="Verbal not testable">Write VNT and report E and M; do not invent a verbal score or a total. FOUR needs no verbal response, which is why it suits intubated patients.</Verdict>}
+        {s.fe === 4 && s.fm <= 1 && <Verdict tone="warn" title="Eyes track or blink to command but limbs barely move">This mismatch suggests locked-in syndrome (ventral pons). GCS would read low; FOUR E4 captures the preserved awareness.</Verdict>}
+        {s.fb <= 3 && s.fb >= 2 && <Verdict tone="stop" title="Brainstem signs on FOUR">A wide fixed pupil or lost pupil/corneal reflexes points to herniation or brainstem injury, which GCS does not record.</Verdict>}
+      </div>
+    </Frame>
+  );
+}
+
+/* ───────────── Coma localizer on a brainstem ladder */
+const CL_PRESETS: Record<string, C.ComaIn> = {
+  metabolic: { pupils: 'small-reactive', occ: 'intact', corneal: true, motor: 'localizes', breathing: 'cheyne-stokes' },
+  uncal: { pupils: 'unilateral-dilated', occ: 'dysconjugate', corneal: true, motor: 'decerebrate', breathing: 'cnh' },
+  pontine: { pupils: 'pinpoint', occ: 'absent', corneal: false, motor: 'decerebrate', breathing: 'apneustic' },
+  medullary: { pupils: 'midposition-fixed', occ: 'absent', corneal: false, motor: 'none', breathing: 'ataxic' },
+};
+const LEVEL_NAME: Record<C.Level, string> = { metabolic: 'Toxic-metabolic pattern', hemispheres: 'Both hemispheres', diencephalon: 'Diencephalon (thalamus, hypothalamus)', midbrain: 'Midbrain', pons: 'Pons', medulla: 'Medulla' };
+function ComaLocalizerTool() {
+  const [x, setX] = useState<C.ComaIn>(CL_PRESETS.uncal);
+  const r = C.comaLevel(x);
+  const set = <K extends keyof C.ComaIn>(k: K) => (v: C.ComaIn[K]) => setX((o) => ({ ...o, [k]: v }));
+  const rungs: { k: C.Level; y: number; h: number }[] = [
+    { k: 'hemispheres', y: 10, h: 50 }, { k: 'diencephalon', y: 66, h: 34 }, { k: 'midbrain', y: 106, h: 34 }, { k: 'pons', y: 146, h: 44 }, { k: 'medulla', y: 196, h: 40 },
+  ];
+  const hitLevels = new Set(r.hits.map((h) => h.level));
+  return (
+    <Frame id="coma-localizer" title="Coma localizer" sub="Enter the bedside findings. Each finding lights the level it implies; the deepest level involved is the working localization." src={['cc-msd-coma', 'cc-msd-herniation']}>
+      <Chips label="Patterns" onPick={(k) => setX(CL_PRESETS[k])} items={[{ v: 'metabolic', l: 'Metabolic' }, { v: 'uncal', l: 'Uncal herniation' }, { v: 'pontine', l: 'Pontine bleed' }, { v: 'medullary', l: 'Medullary failure' }]} />
+      <div className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr]">
+        <div className="min-w-0 space-y-2">
+          <Segmented label="Pupils" value={x.pupils} onChange={set('pupils')} options={[{ v: 'normal-reactive', l: 'Normal, reactive' }, { v: 'small-reactive', l: 'Small, reactive' }, { v: 'midposition-fixed', l: 'Midposition fixed' }, { v: 'pinpoint', l: 'Pinpoint' }, { v: 'unilateral-dilated', l: 'One dilated, fixed' }]} />
+          <Segmented label="Oculocephalic (doll's eyes)" value={x.occ} onChange={set('occ')} options={[{ v: 'intact', l: 'Full, conjugate' }, { v: 'dysconjugate', l: 'Dysconjugate' }, { v: 'absent', l: 'Absent' }]} />
+          <Toggle label="Corneal reflex present" on={x.corneal} onChange={set('corneal')} />
+          <Segmented label="Best motor response" value={x.motor} onChange={set('motor')} options={[{ v: 'localizes', l: 'Localizes' }, { v: 'decorticate', l: 'Decorticate' }, { v: 'decerebrate', l: 'Decerebrate' }, { v: 'none', l: 'None' }]} />
+          <Segmented label="Breathing" value={x.breathing} onChange={set('breathing')} options={[{ v: 'normal', l: 'Regular' }, { v: 'cheyne-stokes', l: 'Cheyne-Stokes' }, { v: 'cnh', l: 'Hyperventilation' }, { v: 'apneustic', l: 'Apneustic' }, { v: 'ataxic', l: 'Ataxic' }, { v: 'apnea', l: 'Apnea' }]} />
+        </div>
+        <svg viewBox="0 0 300 250" className="h-auto w-full" role="img" aria-label={`Brainstem ladder; deepest level ${LEVEL_NAME[r.level]}`}>
+          {rungs.map((g, i) => {
+            const w = 200 - i * 26;
+            const deep = g.k === r.level;
+            const hit = hitLevels.has(g.k);
+            return (
+              <g key={g.k}>
+                <rect x={150 - w / 2} y={g.y} width={w} height={g.h} rx={12} fill={deep ? 'hsl(0 70% 52% / .45)' : hit ? 'hsl(38 92% 50% / .35)' : 'hsl(var(--muted))'} stroke="currentColor" className="text-muted-foreground" />
+                <text x={150} y={g.y + g.h / 2 + 4} textAnchor="middle" fontSize={11} fill="currentColor" fontWeight={deep ? 700 : 400}>{g.k === 'hemispheres' ? 'Cerebral hemispheres' : LEVEL_NAME[g.k]}</text>
+              </g>
+            );
+          })}
+          <text x={8} y={246} fontSize={9} fill="currentColor" className="text-muted-foreground">red = deepest level; amber = other levels implied</text>
+        </svg>
+      </div>
+      <div className="mt-3 space-y-2" aria-live="polite">
+        <Verdict tone={r.index >= 4 ? 'stop' : r.index >= 3 ? 'warn' : 'info'} title={`Working localization: ${LEVEL_NAME[r.level]}`}>
+          {r.metabolicHint && r.index <= 2 ? 'Reactive pupils with intact oculocephalic and corneal reflexes favor toxic-metabolic or bihemispheric coma: the pupillary light reflex survives until late in metabolic coma. Check glucose, sodium, drugs, CO2, ammonia and an EEG for nonconvulsive status.' : 'A structural lesion at or above this level is likely. Image now; a falling level over time means herniation is progressing.'}
+        </Verdict>
+        <ul className="space-y-1 text-xs">
+          {r.hits.map((h) => <li key={h.why} className="rounded-lg bg-muted/50 px-2 py-1"><span className="font-semibold">{LEVEL_NAME[h.level]}:</span> {h.why}</li>)}
+        </ul>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Teaching model: sedatives, neuromuscular blockers, hypothermia and orbital trauma all distort these signs.</p>
+    </Frame>
+  );
+}
+
+/* ───────────── Brain death / DNC checklist engine (2023 guideline) */
+type BdAge = 'adult' | 'child' | 'infant';
+const BD_EXAM = [
+  { k: 'coma', l: 'Coma: unresponsive to visual, auditory and tactile stimuli' },
+  { k: 'motor', l: 'No motor response other than spinally mediated reflexes' },
+  { k: 'pupils', l: 'Pupils nonreactive to bright light' },
+  { k: 'occ', l: 'No oculocephalic reflex (only if cervical spine is cleared)' },
+  { k: 'ovr', l: 'No oculovestibular reflex, both ears (when OCR is absent or untestable)' },
+  { k: 'corneal', l: 'No corneal reflex' },
+  { k: 'gag', l: 'No gag reflex' },
+  { k: 'cough', l: 'No cough to tracheal suctioning' },
+] as const;
+function BdChecklistTool() {
+  const [age, setAge] = useState<BdAge>('adult');
+  const [hours, setHours] = useState(30);
+  const [cause, setCause] = useState(true);
+  const [temp, setTemp] = useState(36.5);
+  const [bp, setBp] = useState(true);
+  const [drugs, setDrugs] = useState(true);
+  const [metab, setMetab] = useState(true);
+  const [tof, setTof] = useState(true);
+  const [exam, setExam] = useState<Record<string, boolean>>(() => Object.fromEntries(BD_EXAM.map((e) => [e.k, true])));
+  const [apnea, setApnea] = useState<'positive' | 'breathed' | 'aborted' | 'not-done'>('positive');
+  const [exams, setExams] = useState(1);
+  const minH = age === 'infant' ? 48 : 24;
+  const pre = [
+    { ok: cause, l: 'Known, irreversible cause of brain injury explains the exam' },
+    { ok: hours >= minH, l: `At least ${minH} h since the acute ${age === 'infant' ? 'brain injury (under 24 months)' : 'hypoxic-ischemic injury'}: now ${hours} h` },
+    { ok: temp >= 36, l: `Core temperature at least 36 C: now ${temp.toFixed(1)} C` },
+    { ok: bp, l: age === 'adult' ? 'SBP at least 100 and MAP at least 75 mmHg' : 'SBP and MAP at or above the 5th percentile for age' },
+    { ok: drugs, l: 'CNS-depressant drugs cleared: at least 5 half-lives or low levels (pentobarbital under 5 µg/mL; alcohol 80 mg/dL or less)' },
+    { ok: metab, l: 'No severe metabolic, endocrine or acid-base confounder' },
+    { ok: tof, l: 'Neuromuscular blockade excluded (train-of-four)' },
+  ];
+  const preOk = pre.every((p) => p.ok);
+  const examOk = BD_EXAM.every((e) => exam[e.k]);
+  const needExams = age === 'adult' ? 1 : 2;
+  let tone: Tone = 'info'; let title = ''; let body: ReactNode = '';
+  if (!preOk) { tone = 'warn'; title = 'Prerequisites not met: do not start the examination'; body = 'Correct what can be corrected (warm, support blood pressure, wait for drugs to clear, reverse blockade) and wait the minimum time. If a confounder cannot be removed, the evaluation cannot proceed on the exam alone.'; }
+  else if (!examOk) { tone = 'ok'; title = 'A brainstem function is present: the patient does not meet BD/DNC'; body = 'Any preserved brainstem reflex or motor response from the brain ends the evaluation. Continue care and re-evaluate if the picture changes.'; }
+  else if (apnea === 'breathed') { tone = 'ok'; title = 'Respiratory effort seen: not BD/DNC'; body = 'Any breath during the apnea test means the medulla works.'; }
+  else if (apnea === 'aborted' || apnea === 'not-done') { tone = 'warn'; title = 'Exam consistent, apnea test not completed: use an ancillary test'; body = <>Acceptable: 4-vessel catheter angiography, radionuclide perfusion scintigraphy, or transcranial Doppler (adults only). Not acceptable: EEG, SSEP, CT angiography, MRI/MRA. A test showing flow means the patient is not declared.</>; }
+  else if (exams < needExams) { tone = 'warn'; title = `${age === 'adult' ? '' : 'Children need a second examination'}`; body = 'A second clinician repeats the full examination and a second apnea test at least 12 h after the first.'; }
+  else { tone = 'stop'; title = 'Criteria met: death by neurologic criteria'; body = `Time of death is when the final apnea test blood gas result is reported. ${age === 'adult' ? 'One examination suffices in adults; a second is optional.' : 'Two examinations by two clinicians at least 12 h apart, each with an apnea test.'}`; }
+  return (
+    <Frame id="bd-checklist" title="Death by neurologic criteria: checklist" sub="2023 AAN/AAP/CNS/SCCM consensus guideline. Work down: prerequisites, examination, apnea test, then the ancillary-test branch." src={['cc-greer2023']}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmented label="Age" value={age} onChange={(v) => { setAge(v); setExams(1); }} options={[{ v: 'adult', l: 'Adult' }, { v: 'child', l: 'Child 24 mo to <18 y' }, { v: 'infant', l: 'Infant 37 wk CGA to 24 mo' }]} />
+      </div>
+      <div className="mt-3 grid gap-4 lg:grid-cols-3">
+        <div className="min-w-0 space-y-2">
+          <div className="text-sm font-semibold">1. Prerequisites</div>
+          <Slider label="Hours since injury" value={hours} min={0} max={96} unit=" h" onChange={setHours} />
+          <Slider label="Core temperature" value={temp} min={33} max={38.5} step={0.1} unit=" C" onChange={setTemp} />
+          <Toggle label="Known irreversible cause" on={cause} onChange={setCause} />
+          <Toggle label="Blood pressure at goal" on={bp} onChange={setBp} />
+          <Toggle label="Drugs cleared" on={drugs} onChange={setDrugs} />
+          <Toggle label="No metabolic confounder" on={metab} onChange={setMetab} />
+          <Toggle label="No neuromuscular blockade" on={tof} onChange={setTof} />
+          <ul className="space-y-1">{pre.map((p) => <Crit key={p.l} ok={p.ok}>{p.l}</Crit>)}</ul>
+        </div>
+        <div className="min-w-0 space-y-2">
+          <div className="text-sm font-semibold">2. Examination (all must be absent)</div>
+          {BD_EXAM.map((e) => <Item key={e.k} label={e.l} on={exam[e.k]} onChange={(v) => setExam((o) => ({ ...o, [e.k]: v }))} pts={exam[e.k] ? 'absent' : 'present'} />)}
+          {age === 'infant' && <p className="text-xs text-muted-foreground">Infants under 6 months: also no sucking or rooting reflex.</p>}
+        </div>
+        <div className="min-w-0 space-y-2">
+          <div className="text-sm font-semibold">3. Apnea test</div>
+          <Segmented label="Result" value={apnea} onChange={setApnea} options={[{ v: 'positive', l: 'No breaths, targets met' }, { v: 'breathed', l: 'Breath seen' }, { v: 'aborted', l: 'Aborted' }, { v: 'not-done', l: 'Cannot be done' }]} />
+          <p className="text-xs text-muted-foreground">Positive: no respiratory effort with pH under 7.30 and PaCO2 at least 60 mmHg and at least 20 mmHg above baseline.</p>
+          {age !== 'adult' && <Segmented label="Examinations completed" value={String(exams) as '1' | '2'} onChange={(v) => setExams(Number(v))} options={[{ v: '1', l: 'First' }, { v: '2', l: 'Second (12 h later)' }]} />}
+        </div>
+      </div>
+      <div className="mt-3" aria-live="polite"><Verdict tone={tone} title={title || 'Second examination needed'}>{body}</Verdict></div>
+      <p className="mt-2 text-xs text-muted-foreground">Do not evaluate infants under 37 weeks corrected gestational age. After rewarming from 35.5 C or below, wait at least 24 h.</p>
+    </Frame>
+  );
+}
+
+/* ───────────── Apnea test simulator */
+function ApneaTool() {
+  const [base, setBase] = useState(40);
+  const [ph0, setPh0] = useState(7.4);
+  const [rate, setRate] = useState(3);
+  const [preox, setPreox] = useState(true);
+  const [o2, setO2] = useState<'cpap' | 'catheter' | 'none'>('cpap');
+  const [sbp0, setSbp0] = useState(125);
+  const [sbpDrop, setSbpDrop] = useState(2);
+  const [tEnd, setTEnd] = useState(8);
+  const hco3 = 0.03 * base * 10 ** (ph0 - 6.1);
+  const target = C.apneaTarget(base);
+  const spo2At = (m: number) => {
+    const k = o2 === 'cpap' ? 0.3 : o2 === 'catheter' ? 0.6 : 2.2;
+    const lag = preox ? 3 : 0.5;
+    return Math.max(50, 100 - Math.max(0, m - lag) * k * (preox ? 1 : 2));
+  };
+  const sbpAt = (m: number) => Math.max(40, sbp0 - sbpDrop * m);
+  const pts: [number, number][] = Array.from({ length: 61 }, (_, i) => { const m = i * 0.25; return [m, C.apneaPaco2(base, rate, m)]; });
+  const abortAt = pts.find(([m]) => spo2At(m) < 85 || sbpAt(m) < 100)?.[0];
+  const end = Math.min(tEnd, abortAt ?? tEnd);
+  const pEnd = C.apneaPaco2(base, rate, end);
+  const phEnd = C.phFrom(pEnd, hco3);
+  const met = pEnd >= target && phEnd < 7.3;
+  const preBad = base < 35 || base > 45 || ph0 < 7.35 || ph0 > 7.45;
+  const yMax = Math.max(80, Math.ceil(C.apneaPaco2(base, rate, 15) / 10) * 10);
+  return (
+    <Frame id="apnea-test" title="Apnea test simulator" sub="Disconnect from the ventilator, deliver oxygen, and watch PaCO2 climb toward 60 mmHg and baseline + 20. Abort rules run live." src={['cc-greer2023', 'cc-apnea2020']}>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Slider label="Baseline PaCO2" value={base} min={28} max={55} unit=" mmHg" onChange={setBase} hint="Guideline start: 35-45" />
+        <Slider label="Baseline pH" value={ph0} min={7.25} max={7.55} step={0.01} onChange={setPh0} hint="Guideline start: 7.35-7.45" />
+        <Slider label="PaCO2 rise" value={rate} min={0.5} max={10.5} step={0.5} unit=" mmHg/min" onChange={setRate} hint="Observed 0.5-10.5; first minute modeled faster" />
+        <Slider label="Starting SBP" value={sbp0} min={90} max={180} unit=" mmHg" onChange={setSbp0} />
+        <Slider label="SBP fall" value={sbpDrop} min={0} max={10} unit=" mmHg/min" onChange={setSbpDrop} />
+        <Slider label="Planned duration" value={tEnd} min={2} max={15} unit=" min" onChange={setTEnd} />
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <Toggle label="Preoxygenated with 100% O2 for 10 min" on={preox} onChange={setPreox} />
+        <Segmented label="Oxygen during test" value={o2} onChange={setO2} options={[{ v: 'cpap', l: 'CPAP / T-piece' }, { v: 'catheter', l: 'Tracheal catheter' }, { v: 'none', l: 'None' }]} />
+      </div>
+      <div className="mt-3 overflow-x-auto">
+        <Plot w={380} h={230} x={[0, 15]} y={[20, yMax]} xLabel="minutes of apnea" yLabel="PaCO2 (mmHg)" xTicks={[0, 3, 6, 9, 12, 15]} yTicks={[20, 40, 60, 80, ...(yMax > 80 ? [yMax] : [])]} title="PaCO2 during the apnea test">
+          {(sx, sy) => (
+            <g>
+              <line x1={sx(0)} x2={sx(15)} y1={sy(60)} y2={sy(60)} stroke={RED} strokeDasharray="5 4" />
+              <text x={sx(15) - 2} y={sy(60) - 3} fontSize={9} textAnchor="end" fill={RED}>60 mmHg</text>
+              {target > 60 && <><line x1={sx(0)} x2={sx(15)} y1={sy(target)} y2={sy(target)} stroke={AMBER} strokeDasharray="2 3" /><text x={sx(15) - 2} y={sy(target) - 3} fontSize={9} textAnchor="end" fill={AMBER}>baseline + 20</text></>}
+              <path d={pathOf(pts, sx, sy)} fill="none" stroke={BLUE} strokeWidth={2.5} />
+              {abortAt !== undefined && abortAt < tEnd && <line x1={sx(abortAt)} x2={sx(abortAt)} y1={sy(20)} y2={sy(yMax)} stroke={RED} strokeWidth={2} />}
+              <circle cx={sx(end)} cy={sy(Math.min(yMax, pEnd))} r={5} fill={met ? RED : AMBER} />
+            </g>
+          )}
+        </Plot>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-live="polite">
+        <Stat label="End PaCO2" value={`${Math.round(pEnd)}`} tone={pEnd >= target ? RED : undefined} />
+        <Stat label="End pH" value={phEnd.toFixed(2)} tone={phEnd < 7.3 ? RED : undefined} />
+        <Stat label="SpO2 at end" value={`${Math.round(spo2At(end))}%`} tone={spo2At(end) < 85 ? RED : undefined} />
+        <Stat label="Minutes to target" value={C.apneaMinutes(base, rate).toFixed(1)} />
+      </div>
+      <div className="mt-2 grid gap-2">
+        {preBad && <Verdict tone="warn" title="Baseline out of range">Start with PaCO2 35-45 mmHg and pH 7.35-7.45. Correct a chronic CO2 retainer's baseline or use an ancillary test.</Verdict>}
+        {abortAt !== undefined && abortAt < tEnd ? (
+          <Verdict tone="warn" title={`Abort at ${abortAt.toFixed(1)} min`}>{spo2At(abortAt) < 85 ? 'SpO2 falling below 85%.' : 'SBP below 100 mmHg (adult limit).'} Draw an arterial gas and reconnect the ventilator. If the gas does not show the targets, the apnea test is incomplete: use an acceptable ancillary test.</Verdict>
+        ) : met ? (
+          <Verdict tone="stop" title="Targets met with no breaths: apnea test positive">PaCO2 {Math.round(pEnd)} mmHg (at least 60 and at least 20 above {base}) and pH {phEnd.toFixed(2)} under 7.30.</Verdict>
+        ) : (
+          <Verdict tone="info" title="Targets not yet reached">Extend the test while the patient is stable, or recheck a gas. The rise of PaCO2 is not linear or predictable; draw gases rather than assume a rate.</Verdict>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Teaching model only: oxygen and blood pressure curves are schematic. Complications in reports: hypotension 7-39%, hypoxemia 4-6%, arrhythmia about 1%.</p>
+    </Frame>
+  );
+}
+
+/* ═════════════════════════ HEAD INJURY */
+
+/* ───────────── Canadian CT Head Rule, New Orleans and NICE from shared inputs */
+interface CtIn {
+  age: number; gcs0: number; gcs2: number; loc: boolean; amnesia: boolean; disoriented: boolean;
+  anticoag: boolean; seizure: boolean; focal: boolean; unstable: boolean; pregnant: boolean;
+  openDep: boolean; basal: boolean; vomits: number; retro30: boolean; dangerous: boolean;
+  headache: boolean; intox: boolean; stm: boolean; aboveClav: boolean;
+}
+const CT_BASE: CtIn = { age: 40, gcs0: 15, gcs2: 15, loc: true, amnesia: false, disoriented: false, anticoag: false, seizure: false, focal: false, unstable: false, pregnant: false, openDep: false, basal: false, vomits: 0, retro30: false, dangerous: false, headache: false, intox: false, stm: false, aboveClav: false };
+const CT_PRESETS: Record<string, Partial<CtIn>> = {
+  low: { age: 28, headache: false },
+  elderly: { age: 72 },
+  drunk: { age: 24, intox: true, aboveClav: true },
+  anticoag: { age: 58, anticoag: true, loc: false, amnesia: true },
+  fall: { age: 41, dangerous: true, retro30: false, headache: true },
+};
+function RuleCol({ title, status, tone, fired, children }: { title: string; status: string; tone: Tone; fired: string[]; children?: ReactNode }) {
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <div className="text-sm font-semibold">{title}</div>
+      <Step tone={tone} title={status}>{fired.length > 0 ? fired.join('; ') : children}</Step>
+    </div>
+  );
+}
+function CtHeadRulesTool() {
+  const [x, setX] = useState<CtIn>(CT_BASE);
+  const set = <K extends keyof CtIn>(k: K) => (v: CtIn[K]) => setX((o) => ({ ...o, [k]: v }));
+  const event = x.loc || x.amnesia || x.disoriented;
+  const excl = [x.age < 16 && 'age under 16', x.anticoag && 'anticoagulant or bleeding disorder', x.seizure && 'seizure', x.focal && 'focal deficit', x.unstable && 'unstable vital signs', x.pregnant && 'pregnancy', !event && 'no loss of consciousness, amnesia or disorientation', x.gcs0 < 13 && 'GCS under 13'].filter(Boolean) as string[];
+  const cc = C.cchr({ gcs2h15: x.gcs2 >= 15, openDepressed: x.openDep, basal: x.basal, vomit2: x.vomits >= 2, age65: x.age >= 65, amnesia30: x.retro30, dangerous: x.dangerous });
+  const nocApplies = x.gcs0 === 15 && x.loc && !x.focal;
+  const no = C.noc({ headache: x.headache, vomiting: x.vomits >= 1, age60: x.age > 60, intox: x.intox, stm: x.stm, trauma: x.aboveClav, seizure: x.seizure });
+  const nice1 = [x.gcs0 <= 12 && 'GCS 12 or less on arrival', x.gcs2 < 15 && 'GCS under 15 at 2 h', x.openDep && 'suspected open or depressed fracture', x.basal && 'sign of basal skull fracture', x.seizure && 'post-traumatic seizure', x.focal && 'focal deficit', x.vomits > 1 && 'more than 1 vomit'].filter(Boolean) as string[];
+  const nice8 = event ? [x.age >= 65 && 'age 65 or older', x.anticoag && 'bleeding or clotting disorder', x.dangerous && 'dangerous mechanism', x.retro30 && 'retrograde amnesia over 30 min'].filter(Boolean) as string[] : [];
+  const niceConsider = x.anticoag && nice1.length === 0 && nice8.length === 0;
+  const child = x.age < 16;
+  return (
+    <Frame id="ct-head-rules" title="CT after head injury: three rules side by side" sub="One set of findings, three rules. Each rule first checks whether it applies, then names the item that fired." src={['cc-cchr2001', 'cc-noc2000', 'cc-stiell2005', 'cc-nice2023']}>
+      <Chips label="Patients" onPick={(k) => setX({ ...CT_BASE, ...CT_PRESETS[k] })} items={[{ v: 'low', l: 'Low risk, 28 y' }, { v: 'elderly', l: '72 y, GCS 15' }, { v: 'drunk', l: 'Intoxicated' }, { v: 'anticoag', l: 'On apixaban' }, { v: 'fall', l: 'Fall down stairs' }]} />
+      <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <div className="min-w-0 space-y-2">
+          <Slider label="Age" value={x.age} min={1} max={100} unit=" y" onChange={set('age')} />
+          <Slider label="GCS on arrival" value={x.gcs0} min={3} max={15} onChange={set('gcs0')} />
+          <Slider label="GCS at 2 h" value={x.gcs2} min={3} max={15} onChange={set('gcs2')} />
+          <Slider label="Episodes of vomiting" value={x.vomits} min={0} max={5} onChange={set('vomits')} />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <div className="text-xs font-semibold text-muted-foreground">Event and exclusions</div>
+          <Item label="Loss of consciousness (witnessed)" on={x.loc} onChange={set('loc')} />
+          <Item label="Amnesia" on={x.amnesia} onChange={set('amnesia')} />
+          <Item label="Witnessed disorientation" on={x.disoriented} onChange={set('disoriented')} />
+          <Item label="Anticoagulant or bleeding disorder" on={x.anticoag} onChange={set('anticoag')} />
+          <Item label="Post-traumatic seizure" on={x.seizure} onChange={set('seizure')} />
+          <Item label="Focal neurological deficit" on={x.focal} onChange={set('focal')} />
+          <Item label="Unstable vital signs" on={x.unstable} onChange={set('unstable')} />
+          <Item label="Pregnant" on={x.pregnant} onChange={set('pregnant')} />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <div className="text-xs font-semibold text-muted-foreground">Findings</div>
+          <Item label="Suspected open or depressed fracture" on={x.openDep} onChange={set('openDep')} />
+          <Item label="Sign of basal skull fracture" hint="Hemotympanum, raccoon eyes, CSF leak, Battle sign" on={x.basal} onChange={set('basal')} />
+          <Item label="Retrograde amnesia over 30 min" on={x.retro30} onChange={set('retro30')} />
+          <Item label="Dangerous mechanism" hint="Pedestrian struck, ejection, fall from height or 5 stairs" on={x.dangerous} onChange={set('dangerous')} />
+          <Item label="Headache" on={x.headache} onChange={set('headache')} />
+          <Item label="Drug or alcohol intoxication" on={x.intox} onChange={set('intox')} />
+          <Item label="Short-term memory deficit" on={x.stm} onChange={set('stm')} />
+          <Item label="Visible trauma above the clavicles" on={x.aboveClav} onChange={set('aboveClav')} />
+        </div>
+      </div>
+      <div className="mt-3 grid gap-3 md:grid-cols-3" aria-live="polite">
+        {excl.length > 0 ? (
+          <RuleCol title="Canadian CT Head Rule" tone="info" status="Rule does not apply" fired={[]}>Excluded by: {excl.join('; ')}. Use clinical judgment or NICE.</RuleCol>
+        ) : (
+          <RuleCol title="Canadian CT Head Rule" tone={cc.high.length ? 'stop' : cc.medium.length ? 'warn' : 'ok'} status={cc.high.length ? 'CT: high risk (neurosurgery)' : cc.medium.length ? 'CT: medium risk (brain injury on CT)' : 'No CT needed by the rule'} fired={[...cc.high, ...cc.medium]}>None of the 7 factors present.</RuleCol>
+        )}
+        {nocApplies ? (
+          <RuleCol title="New Orleans Criteria" tone={no.ct ? 'warn' : 'ok'} status={no.ct ? 'CT indicated' : 'No CT needed by the rule'} fired={no.fired}>None of the 7 findings present.</RuleCol>
+        ) : (
+          <RuleCol title="New Orleans Criteria" tone="info" status="Rule does not apply" fired={[]}>Needs GCS 15, loss of consciousness and a normal neurological exam.</RuleCol>
+        )}
+        {child ? (
+          <RuleCol title="NICE NG232" tone="info" status="Use the NICE child criteria" fired={[]}>Under 16: non-accidental injury, seizure, GCS under 14 (under 15 below 1 year), tense fontanelle, scalp swelling over 5 cm under 1 year. See the topic facts.</RuleCol>
+        ) : (
+          <RuleCol title="NICE NG232 (adults)" tone={nice1.length ? 'stop' : nice8.length ? 'warn' : niceConsider ? 'warn' : 'ok'} status={nice1.length ? 'CT within 1 h' : nice8.length ? 'CT within 8 h' : niceConsider ? 'Consider CT within 8 h (anticoagulant)' : 'No CT indication'} fired={nice1.length ? nice1 : nice8}>{niceConsider ? 'Anticoagulant or non-aspirin antiplatelet with no other indication.' : 'No 1 h or 8 h criterion met.'}</RuleCol>
+        )}
+      </div>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[420px] text-xs">
+          <thead><tr className="text-left text-muted-foreground"><th className="py-1">Stiell 2005, GCS 15 (n = 1822)</th><th>Canadian</th><th>New Orleans</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="py-1">Sensitivity, neurosurgical intervention</td><td>100%</td><td>100%</td></tr>
+            <tr className="border-t"><td className="py-1">Specificity, neurosurgical intervention</td><td>76.3%</td><td>12.1%</td></tr>
+            <tr className="border-t"><td className="py-1">Specificity, clinically important brain injury</td><td>50.6%</td><td>12.7%</td></tr>
+            <tr className="border-t"><td className="py-1">Patients sent to CT</td><td>52.1%</td><td>88.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Dangerous mechanism thresholds differ: Canadian rule fall over 3 ft or 5 stairs; NICE fall over 1 m or 5 stairs.</p>
+    </Frame>
+  );
+}
+
+/* ───────────── Severe TBI targets panel */
+interface TtIn { age: number; sbp: number; map: number; icp: number; paco2: number; spo2: number; temp: number; na: number; monitored: boolean }
+const TT_PRESETS: Record<string, TtIn> = {
+  young: { age: 24, sbp: 104, map: 76, icp: 26, paco2: 41, spo2: 96, temp: 38.4, na: 141, monitored: true },
+  older: { age: 58, sbp: 118, map: 85, icp: 18, paco2: 29, spo2: 97, temp: 37.2, na: 147, monitored: true },
+  child: { age: 6, sbp: 98, map: 60, icp: 23, paco2: 38, spo2: 98, temp: 37, na: 152, monitored: true },
+  field: { age: 72, sbp: 96, map: 70, icp: 15, paco2: 52, spo2: 86, temp: 36.6, na: 139, monitored: false },
+};
+function TbiTargetsTool() {
+  const [x, setX] = useState<TtIn>(TT_PRESETS.young);
+  const set = <K extends keyof TtIn>(k: K) => (v: TtIn[K]) => setX((o) => ({ ...o, [k]: v }));
+  const peds = x.age < 15;
+  const sbpFloor = C.btfSbp(x.age);
+  const icpMax = peds ? 20 : 22;
+  const cppNow = C.cpp(x.map, x.icp);
+  const cppLo = peds ? 40 : 60;
+  const checks: { ok: boolean; label: string; fix: string; src: string }[] = [];
+  if (!peds) checks.push({ ok: x.sbp >= sbpFloor, label: `SBP ${x.sbp} mmHg (floor ${sbpFloor} at age ${x.age})`, fix: 'Fluids and vasopressors to the age-based SBP floor; look for bleeding elsewhere.', src: 'BTF 2016' });
+  checks.push({ ok: x.spo2 >= 90, label: `SpO2 ${x.spo2}%`, fix: 'Oxygen, airway and ventilation: hypoxia is a secondary insult (SpO2 under 90% is the classic definition).', src: 'convention' });
+  checks.push({ ok: x.paco2 >= 35 && x.paco2 <= 45, label: `PaCO2 ${x.paco2} mmHg`, fix: x.paco2 < 35 ? 'Hypocapnia lowers cerebral blood flow: no prophylactic hyperventilation; mild hypocapnia 32-35 only as a Tier 2 step.' : 'Hypercapnia dilates vessels and raises ICP: adjust ventilation.', src: 'BTF 2016, SIBICC' });
+  checks.push({ ok: x.temp <= 38, label: `Temperature ${x.temp.toFixed(1)} C`, fix: 'Treat fever (above 38 C) as a Tier 0 measure; no prophylactic hypothermia.', src: 'SIBICC' });
+  checks.push({ ok: x.na <= (peds ? 160 : 155), label: `Sodium ${x.na} mmol/L`, fix: peds ? 'Avoid sustained Na above 160 (DVT risk) and above 170 for over 72 h.' : 'NCS: upper Na 155-160 mEq/L may be reasonable; reassess hypertonic saline.', src: peds ? 'BTF peds 2019' : 'NCS 2020' });
+  if (x.monitored) {
+    checks.push({ ok: x.icp < icpMax || (!peds && x.icp <= 22), label: `ICP ${x.icp} mmHg (treat ${peds ? 'at or above 20' : 'above 22'})`, fix: 'Tier 1: head up, sedation, CSF drainage by EVD, hyperosmolar bolus; consider EEG.', src: peds ? 'BTF peds 2019' : 'BTF 2016, SIBICC' });
+    checks.push({ ok: peds ? cppNow >= 40 : cppNow >= 60 && cppNow <= 70, label: `CPP ${cppNow} mmHg (target ${peds ? 'at least 40; 40-50 by age' : '60-70'})`, fix: cppNow < cppLo ? 'Lower ICP and/or raise MAP.' : 'CPP above 70: avoid pushing it higher with fluids and pressors (ARDS risk).', src: peds ? 'BTF peds 2019' : 'BTF 2016' });
+  }
+  const off = checks.filter((c) => !c.ok);
+  return (
+    <Frame id="tbi-targets" title="Severe TBI: what is off target?" sub="Enter the bedside numbers. Each value is checked against the age-appropriate target, with the first fix." src={['cc-btf2016', 'cc-btf-peds2019', 'cc-sibicc2019', 'cc-ncs-edema2020']}>
+      <Chips label="Patients" onPick={(k) => setX(TT_PRESETS[k])} items={[{ v: 'young', l: '24 y, ICU' }, { v: 'older', l: '58 y, overventilated' }, { v: 'child', l: '6 y' }, { v: 'field', l: '72 y, arriving' }]} />
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <Slider label="Age" value={x.age} min={1} max={95} unit=" y" onChange={set('age')} />
+        <Slider label="SBP" value={x.sbp} min={50} max={200} unit=" mmHg" onChange={set('sbp')} />
+        <Slider label="MAP" value={x.map} min={30} max={140} unit=" mmHg" onChange={set('map')} />
+        <Slider label="ICP" value={x.icp} min={0} max={60} unit=" mmHg" onChange={set('icp')} />
+        <Slider label="PaCO2" value={x.paco2} min={20} max={70} unit=" mmHg" onChange={set('paco2')} />
+        <Slider label="SpO2" value={x.spo2} min={70} max={100} unit="%" onChange={set('spo2')} />
+        <Slider label="Temperature" value={x.temp} min={34} max={41} step={0.1} unit=" C" onChange={set('temp')} />
+        <Slider label="Sodium" value={x.na} min={125} max={175} unit=" mmol/L" onChange={set('na')} />
+        <Toggle label="ICP monitor in place" on={x.monitored} onChange={set('monitored')} />
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <Stat label={peds ? 'Pediatric targets' : 'SBP floor'} value={peds ? 'ICP <20' : `${sbpFloor}`} />
+        <Stat label="CPP" value={x.monitored ? cppNow : '-'} tone={x.monitored && cppNow < cppLo ? RED : undefined} />
+        <Stat label="Off target" value={off.length} tone={off.length ? AMBER : GREEN} />
+      </div>
+      <ul className="mt-3 space-y-1.5" aria-live="polite">
+        {checks.map((c) => (
+          <li key={c.label} className={cn('rounded-xl border p-2 text-sm', c.ok ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-rose-500/50 bg-rose-500/10')}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-medium">{c.ok ? 'On target' : 'Off target'}: {c.label}</span><span className="text-xs text-muted-foreground">{c.src}</span></div>
+            {!c.ok && <div className="mt-0.5 text-xs">{c.fix}</div>}
+          </li>
+        ))}
+      </ul>
+      {peds && <p className="mt-2 text-xs text-muted-foreground">The pediatric guideline gives no SBP floor; keep blood pressure normal for age. Adult SBP floors apply from 15 years.</p>}
+      <p className="mt-1 text-xs text-muted-foreground">The BTF 4th edition sets no SpO2 or glucose number; the SpO2 line uses the classic hypoxia definition.</p>
+    </Frame>
+  );
+}
+
+/* ───────────── Return to learn and return to sport */
+const RTS_INFO = [
+  { s: '1', name: 'Symptom-limited activity', act: 'Daily activities that do not worsen symptoms, such as walking.' },
+  { s: '2A', name: 'Light aerobic', act: 'Stationary cycling or walking, up to about 55% of maximum heart rate.' },
+  { s: '2B', name: 'Moderate aerobic', act: 'Up to about 70% of maximum heart rate; light resistance training.' },
+  { s: '3', name: 'Individual sport-specific', act: 'Running, change of direction, solo drills; no head-impact risk.' },
+  { s: '4', name: 'Non-contact training drills', act: 'Higher-intensity, multiplayer drills. Needs symptom resolution with exertion and medical clearance for contact risk.' },
+  { s: '5', name: 'Full-contact practice', act: 'Normal training activities.' },
+  { s: '6', name: 'Return to sport', act: 'Normal game play; written clearance where rules require.' },
+];
+const RTL_INFO = ['Daily activities, 5-15 min at a time, less screen time', 'School work outside class (homework, reading)', 'Part-time school, rest breaks', 'Full-time school'];
+function ReturnToPlayTool() {
+  const [step, setStep] = useState(0);
+  const [rtl, setRtl] = useState(0);
+  const [log, setLog] = useState<{ day: number; at: string; resp: string; to: string }[]>([]);
+  const day = log.length + 1;
+  const log1 = (resp: 'none' | 'mild' | 'more') => {
+    let next = C.rtsNext(step, resp);
+    let note = '';
+    if (next === 6 && rtl < 3) { next = 5; note = ' (held: finish return to learn first)'; }
+    setLog((l) => [...l, { day, at: RTS_INFO[step].s, resp: resp === 'none' ? 'no symptoms' : resp === 'mild' ? 'mild, brief rise' : 'more than mild', to: RTS_INFO[next].s + note }].slice(-12));
+    setStep(next);
+  };
+  const reset = () => { setStep(0); setRtl(0); setLog([]); };
+  return (
+    <Frame id="return-to-play" title="Return to learn and return to sport" sub="Amsterdam 2022 ladders. Each day, log how the athlete tolerated the step; the ladder moves up, holds, or steps back by the consensus rules." src={['cc-amsterdam2023']}>
+      <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+        <svg viewBox="0 0 320 250" className="h-auto w-full" role="img" aria-label={`Return-to-sport ladder at step ${RTS_INFO[step].s}; return-to-learn at step ${rtl + 1}`}>
+          {RTS_INFO.map((r, i) => {
+            const y = 220 - i * 32;
+            const on = i === step;
+            return (
+              <g key={r.s}>
+                <rect x={10 + i * 8} y={y} width={190 - i * 8} height={26} rx={6} fill={on ? 'hsl(35 85% 55% / .55)' : i < step ? 'hsl(150 60% 40% / .25)' : 'hsl(var(--muted))'} stroke="currentColor" className="text-muted-foreground" />
+                <text x={18 + i * 8} y={y + 17} fontSize={11} fill="currentColor" fontWeight={on ? 700 : 400}>{r.s}. {r.name}</text>
+              </g>
+            );
+          })}
+          <text x={10} y={14} fontSize={10} fill="currentColor" className="text-muted-foreground">Return to sport</text>
+          <text x={222} y={14} fontSize={10} fill="currentColor" className="text-muted-foreground">Return to learn</text>
+          {RTL_INFO.map((_, i) => {
+            const y = 220 - i * 52;
+            return (
+              <g key={`rtl${i}`}>
+                <rect x={222} y={y - 20} width={88} height={44} rx={6} fill={i === rtl ? 'hsl(215 75% 55% / .45)' : i < rtl ? 'hsl(150 60% 40% / .25)' : 'hsl(var(--muted))'} stroke="currentColor" className="text-muted-foreground" />
+                <text x={230} y={y + 5} fontSize={11} fill="currentColor" fontWeight={i === rtl ? 700 : 400}>RTL {i + 1}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <div className="min-w-0 space-y-2">
+          <Step tone="info" title={`Day ${day}: sport step ${RTS_INFO[step].s}, ${RTS_INFO[step].name}`}>{RTS_INFO[step].act}</Step>
+          <div className="grid gap-1.5">
+            <Button variant="outline" onClick={() => log1('none')}>No symptoms today</Button>
+            <Button variant="outline" onClick={() => log1('mild')}>Mild, brief rise (2 points or less, under 1 h)</Button>
+            <Button variant="outline" onClick={() => log1('more')}>More than mild worsening</Button>
+          </div>
+          <Step tone="info" title={`Learning: RTL ${rtl + 1}`}>{RTL_INFO[rtl]}</Step>
+          <div className="flex flex-wrap gap-1.5">
+            <Button variant="outline" onClick={() => setRtl((r) => Math.min(3, r + 1))} aria-label="Advance return to learn">Learning tolerated: next</Button>
+            <Button variant="outline" onClick={() => setRtl((r) => Math.max(0, r - 1))} aria-label="Step back return to learn">Step back</Button>
+            <Button variant="outline" onClick={reset}><RotateCcw className="h-4 w-4" /> Reset</Button>
+          </div>
+        </div>
+      </div>
+      <div className="mt-3" aria-live="polite">
+        {step === 6 ? <Verdict tone="ok" title="Return to sport">Minimum 6 days of progression with each step at least 24 h; return usually comes within 1 month. Symptoms beyond 4 weeks are persisting symptoms that need multidisciplinary care.</Verdict>
+          : <Verdict tone="info" title="Rules in play">Steps 1-3: more than mild worsening means stop and retry the same step next day. Steps 4-6: any symptoms send the athlete back to step 3. Full return to learn comes before unrestricted return to sport.</Verdict>}
+        {log.length > 0 && (
+          <ol className="mt-2 max-h-40 space-y-0.5 overflow-y-auto text-xs">
+            {log.map((l) => <li key={l.day} className="rounded bg-muted/50 px-2 py-0.5">Day {l.day}: step {l.at}, {l.resp} → step {l.to}</li>)}
+          </ol>
+        )}
+      </div>
+    </Frame>
+  );
+}
+
+/* ───────────── Chronic subdural hematoma pathway */
+function ChronicSdhTool() {
+  return (
+    <Tree id="chronic-sdh" title="Chronic subdural hematoma: managing the patient in front of you" sub="Walk the decision; each end point carries the trial evidence behind it." src={['cc-dexcsdh2020', 'cc-embolise2024', 'cc-magicmt2024', 'cc-stem2025']}
+      start="sym" nodes={{
+        sym: { q: 'Is the patient symptomatic (headache, confusion, gait change, weakness, falling consciousness)?', help: 'Typical patient: older adult, often on antithrombotics, minor or forgotten trauma weeks ago.', options: [{ label: 'Yes, symptoms or deficits', next: 'mass' }, { label: 'No, incidental small collection', result: { tone: 'ok', title: 'Observe with repeat imaging', body: <>Review antithrombotic need, repeat CT for growth, and return for new symptoms. STEM randomized nonsurgical patients too: embolization lowered treatment failure at 180 days (16% vs 36% overall), so ask whether embolization fits as a standalone option.</>, src: ['cc-stem2025'] } }] },
+        mass: { q: 'Is there significant mass effect or a deficit that needs evacuation?', options: [{ label: 'Yes: evacuate', next: 'adj' }, { label: 'Mild symptoms, small collection', result: { tone: 'warn', title: 'Consider embolization alone or close observation', body: <>STEM included a nonsurgical stratum and showed fewer treatment failures with embolization; MAGIC-MT (mostly surgical) did not show a significant drop in recurrence (6.7% vs 9.9%). Discuss with neurosurgery and neurointervention.</>, src: ['cc-stem2025', 'cc-magicmt2024'] } }] },
+        adj: { q: 'Burr-hole drainage planned. Which adjunct do you consider?', options: [
+          { label: 'Dexamethasone taper', result: { tone: 'stop', title: 'Do not add dexamethasone', body: <>Dex-CSDH (748 patients, 94% operated): favorable mRS 0-3 at 6 months 83.9% vs 90.3% with placebo, and more adverse events, despite fewer repeat operations (1.7% vs 7.1%).</>, src: ['cc-dexcsdh2020'] } },
+          { label: 'Middle meningeal artery embolization', result: { tone: 'ok', title: 'Reasonable adjunct to cut recurrence', body: <>EMBOLISE: reoperation for recurrence or progression at 90 days 4.1% vs 11.3% with surgery alone (RR 0.36), function noninferior; 2 disabling strokes among procedures. MAGIC-MT: 6.7% vs 9.9% (not significant) with fewer serious adverse events.</>, src: ['cc-embolise2024', 'cc-magicmt2024'] } },
+          { label: 'Surgery alone', result: { tone: 'info', title: 'Standard care', body: <>Surgery alone remains standard; recurrence needing reoperation was 11.3% in the EMBOLISE control arm. Restart antithrombotics by individual bleeding and clotting risk.</>, src: ['cc-embolise2024'] } },
+        ] },
+      }} />
+  );
+}
+
 export const TOOLS_CRITICAL: Record<string, () => ReactElement> = {
   'ichd-classifier': () => <IchdTool />,
   'red-flags': () => <RedFlagsTool />,
@@ -732,5 +1294,13 @@ export const TOOLS_CRITICAL: Record<string, () => ReactElement> = {
   'icp-waveform': () => <IcpWaveTool />,
   'herniation': () => <HerniationTool />,
   'osmo-dose': () => <OsmoTool />,
+  'gcs-four': () => <GcsFourTool />,
+  'coma-localizer': () => <ComaLocalizerTool />,
+  'bd-checklist': () => <BdChecklistTool />,
+  'apnea-test': () => <ApneaTool />,
+  'ct-head-rules': () => <CtHeadRulesTool />,
+  'tbi-targets': () => <TbiTargetsTool />,
+  'return-to-play': () => <ReturnToPlayTool />,
+  'chronic-sdh': () => <ChronicSdhTool />,
 };
 

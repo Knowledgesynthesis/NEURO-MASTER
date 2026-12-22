@@ -200,6 +200,84 @@ export function ichd(x: IchdIn) {
   return { pain, tthC, mwoa, mwa, cluster, tth, isMwoa: all(mwoa), isMwa: all(mwa), isCluster: all(cluster), isTth: all(tth) };
 }
 
+
+/* ───────────── Coma localization (schematic teaching model) */
+
+export type Level = 'hemispheres' | 'diencephalon' | 'midbrain' | 'pons' | 'medulla' | 'metabolic';
+export interface ComaIn {
+  pupils: 'small-reactive' | 'midposition-fixed' | 'pinpoint' | 'unilateral-dilated' | 'normal-reactive';
+  occ: 'intact' | 'absent' | 'dysconjugate';
+  corneal: boolean;
+  motor: 'localizes' | 'decorticate' | 'decerebrate' | 'none';
+  breathing: 'normal' | 'cheyne-stokes' | 'cnh' | 'apneustic' | 'ataxic' | 'apnea';
+}
+/** Deepest level implied by each finding; the lowest level wins. Returns level index 0-5 and reasons. */
+const LEVELS: Level[] = ['metabolic', 'hemispheres', 'diencephalon', 'midbrain', 'pons', 'medulla'];
+export function comaLevel(x: ComaIn) {
+  const hits: { level: Level; why: string }[] = [];
+  const pupil: Record<ComaIn['pupils'], [Level, string]> = {
+    'normal-reactive': ['hemispheres', 'Reactive pupils: midbrain light reflex intact; consider bihemispheric or toxic-metabolic coma.'],
+    'small-reactive': ['diencephalon', 'Small reactive pupils: diencephalic (sympathetic) involvement or metabolic coma.'],
+    'midposition-fixed': ['midbrain', 'Midposition fixed pupils: midbrain (both sympathetic and parasympathetic pathways lost).'],
+    'pinpoint': ['pons', 'Pinpoint pupils: pons (or opioids, organophosphates).'],
+    'unilateral-dilated': ['midbrain', 'Unilateral dilated fixed pupil: third-nerve compression, usually uncal herniation.'],
+  };
+  hits.push({ level: pupil[x.pupils][0], why: pupil[x.pupils][1] });
+  if (x.occ === 'absent') hits.push({ level: 'pons', why: 'Absent oculocephalic responses: pontine gaze pathways (or deep sedation) lost.' });
+  else if (x.occ === 'dysconjugate') hits.push({ level: 'midbrain', why: 'Dysconjugate responses: third-nerve or MLF lesion in the midbrain or pons.' });
+  else hits.push({ level: 'hemispheres', why: 'Full conjugate oculocephalic responses: brainstem from midbrain to pons is intact.' });
+  if (!x.corneal) hits.push({ level: 'pons', why: 'Absent corneal reflex: pontine arc (CN V in, CN VII out).' });
+  const motor: Record<ComaIn['motor'], [Level, string]> = {
+    localizes: ['hemispheres', 'Localizing to pain: corticospinal pathways working.'],
+    decorticate: ['diencephalon', 'Decorticate (arm flexion, leg extension): hemispheres or diencephalon, upper brainstem spared.'],
+    decerebrate: ['midbrain', 'Decerebrate (extension, internal rotation): midbrain or upper pons.'],
+    none: ['pons', 'No motor response: lower brainstem, deep sedation, or spinal injury.'],
+  };
+  hits.push({ level: motor[x.motor][0], why: motor[x.motor][1] });
+  const br: Record<ComaIn['breathing'], [Level, string]> = {
+    normal: ['hemispheres', 'Regular breathing: no breathing-pattern clue.'],
+    'cheyne-stokes': ['diencephalon', 'Cheyne-Stokes: bilateral hemispheric or diencephalic dysfunction.'],
+    cnh: ['midbrain', 'Central neurogenic hyperventilation (over 25/min): midbrain or upper pons.'],
+    apneustic: ['pons', 'Apneustic breathing (inspiratory pauses): pons.'],
+    ataxic: ['medulla', 'Ataxic (Biot) breathing: medulla; apnea is close.'],
+    apnea: ['medulla', 'Apnea: medullary respiratory centers.'],
+  };
+  hits.push({ level: br[x.breathing][0], why: br[x.breathing][1] });
+  const deepest = hits.reduce((m, h) => Math.max(m, LEVELS.indexOf(h.level)), 1);
+  const metabolicHint = x.pupils !== 'unilateral-dilated' && x.pupils !== 'midposition-fixed' && x.occ === 'intact' && x.corneal;
+  return { level: LEVELS[deepest], index: deepest, hits, metabolicHint };
+}
+
+/* ───────────── Apnea test simulation */
+
+/**
+ * PaCO2 during apnea: a faster first minute, then a steady rise (mmHg/min).
+ * Observed rates vary from 0.5 to 10.5 mmHg/min and are not linear; this is a teaching model.
+ */
+export function apneaPaco2(baseline: number, rate: number, minutes: number) {
+  const r = clamp(rate, 0.5, 10.5);
+  const m = clamp(minutes, 0, 30);
+  const firstMin = Math.min(m, 1) * r * 2;
+  return baseline + firstMin + Math.max(0, m - 1) * r;
+}
+/** Minutes until the apnea PaCO2 target is reached, in the two-phase model. */
+export function apneaMinutes(baseline: number, rate: number) {
+  const r = clamp(rate, 0.5, 10.5);
+  const need = apneaTarget(baseline) - baseline;
+  return need <= 2 * r ? need / (2 * r) : 1 + (need - 2 * r) / r;
+}
+
+/* ───────────── Concussion return to sport */
+
+export const RTS_STEPS = ['1', '2A', '2B', '3', '4', '5', '6'] as const;
+/** Next step index after a day at step i with a given symptom response (Amsterdam 2022). */
+export function rtsNext(i: number, response: 'none' | 'mild' | 'more') {
+  const k = Math.round(clamp(i, 0, 6));
+  if (response === 'none' || response === 'mild') return Math.min(6, k + 1);
+  if (k <= 3) return k; // steps 1-3: stop for the day, retry the same step next day
+  return 3; // steps 4-6: back to step 3
+}
+
 /* ───────────── Self-tests (hand-worked) */
 export const TESTS: SelfTest[] = [
   ['cc CPP: MAP 80, ICP 25 = 55 mmHg', cpp(80, 25), 55, 0],
@@ -221,4 +299,12 @@ export const TESTS: SelfTest[] = [
   ['cc BTF SBP floor age 55 = 100', btfSbp(55), 100, 0],
   ['cc BTF SBP floor age 30 = 110', btfSbp(30), 110, 0],
   ['cc PVI at E 0.1/mL = 23 mL', pvi(0.1), 23.03, 0.05],
+  ['cc apnea model: 40 + 2x3 + 4x3 at 5 min = 58', apneaPaco2(40, 3, 5), 58, 0.001],
+  ['cc apnea model minutes 40 -> 60 at 3/min = 5.67', apneaMinutes(40, 3), 5.667, 0.01],
+  ['cc coma level: pinpoint pupils = pons (index 4)', comaLevel({ pupils: 'pinpoint', occ: 'intact', corneal: true, motor: 'localizes', breathing: 'normal' }).index, 4, 0],
+  ['cc coma level: ataxic breathing = medulla (index 5)', comaLevel({ pupils: 'normal-reactive', occ: 'intact', corneal: true, motor: 'localizes', breathing: 'ataxic' }).index, 5, 0],
+  ['cc RTS: symptoms at step 5 -> step 3 (index 3)', rtsNext(5, 'more'), 3, 0],
+  ['cc RTS: mild at 2A -> 2B (index 2)', rtsNext(1, 'mild'), 2, 0],
+  ['cc TBI severity GCS 10 = moderate', tbiSeverity(10) === 'moderate' ? 1 : 0, 1, 0],
+  ['cc CCHR: age 65 alone -> CT', cchr({ gcs2h15: true, openDepressed: false, basal: false, vomit2: false, age65: true, amnesia30: false, dangerous: false }).ct ? 1 : 0, 1, 0],
 ];
